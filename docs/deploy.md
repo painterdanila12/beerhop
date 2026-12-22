@@ -13,7 +13,7 @@ git push у main ──► GitHub Actions: збирання + перевірка
 - Проєкт живе в rootless Docker окремого користувача `beerhop`: він не бачить інших проєктів на сервері (DONUT DASH, «Маю роботу») і не чіпає системний Docker.
 - Тестова копія на Cloudflare Pages (`beerhop.danilapainter.studio`) працює як і раніше, незалежно від сервера.
 
-На будь-якій адресі, крім `beerhop.top` і `www.beerhop.top`, сервер закриває сайт від пошуковиків (`X-Robots-Tag` і `robots.txt` з `Disallow`). Тому спершу можна відкрити його на пробному піддомені й нічого не зіпсувати.
+На будь-якій адресі, крім `beerhop.top` і `www.beerhop.top`, сервер закриває сайт від пошуковиків (`X-Robots-Tag` і `robots.txt` з `Disallow`). Тому спершу сайт відкрито на проміжній адресі **`beer.danilapainter.studio`** (закрита від пошуковиків) — і нічого не зіпсувати.
 
 ## Що потрібно один раз
 
@@ -27,7 +27,7 @@ git push у main ──► GitHub Actions: збирання + перевірка
 
 1. Cloudflare → **Zero Trust** → **Networks** → **Tunnels** → **Create a tunnel** → **Cloudflared**, назва `beerhop`.
 2. На кроці встановлення нічого не встановлювати: скопіювати лише **токен** (довгий рядок після `--token`).
-3. **Public Hostname**: спершу пробний піддомен, напр. subdomain `next`, domain `beerhop.top`, service `HTTP` → `web:8080`.
+3. **Public Hostname**: subdomain `beer`, domain `danilapainter.studio`, service `HTTP` → `web:8080`.
 
 Сам `beerhop.top` і `www` додати в тунель **лише після** переїзду старого сайту на `parkove.beerhop.top` (див. «Перемкнути beerhop.top» нижче).
 
@@ -45,11 +45,19 @@ loginctl enable-linger beerhop          # контейнери й таймер �
 curl -fsSL https://get.docker.com/rootless | FORCE_ROOTLESS_INSTALL=1 sh    # свій dockerd у ~/bin
 echo 'export PATH=$HOME/bin:$PATH DOCKER_HOST=unix:///run/user/$(id -u)/docker.sock' >> ~/.profile && . ~/.profile
 docker info | grep -i rootless           # має бути «rootless»
+
+# docker compose: установник rootless його не ставить — модуль у домашню папку, з перевіркою контрольної суми
+A=$(uname -m); mkdir -p ~/.docker/cli-plugins && cd ~/.docker/cli-plugins
+curl -fsSLO "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$A"
+curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$A.sha256" | sha256sum -c -
+mv "docker-compose-linux-$A" docker-compose && chmod +x docker-compose && cd
+docker compose version
 ```
 
 Репозиторій приватний, тому папку `deploy/` найпростіше скопіювати з Mac (на Mac, з `~/beerhop`):
 
 ```sh
+ssh root@<IP сервера> mkdir -p /home/beerhop/beerhop     # rsync сам не створює вкладені папки
 rsync -a --exclude secrets deploy/ root@<IP сервера>:/home/beerhop/beerhop/deploy/
 ssh root@<IP сервера> chown -R beerhop:beerhop /home/beerhop/beerhop
 ```
@@ -65,7 +73,7 @@ chmod 600 secrets/tunnel.env
 docker compose pull
 docker compose up -d --no-build
 docker compose ps                  # обидва running, web — healthy
-curl -sI https://next.beerhop.top | head -n 1      # HTTP/2 200
+curl -sI https://beer.danilapainter.studio | head -n 1      # HTTP/2 200
 ```
 
 Автооновлення:
@@ -84,7 +92,7 @@ systemctl --user list-timers        # bh-update.timer у списку
 2. Cloudflare → DNS: прибрати записи `beerhop.top` і `www`, які ведуть на старий сайт.
 3. Тунель `beerhop` → **Public Hostname** → додати `beerhop.top` і `www.beerhop.top` → `HTTP` → `web:8080`.
 4. Перевірити: `curl -sI https://beerhop.top | grep -i robots`: рядка **не** має бути (сайт відкритий для пошуковиків).
-5. Пробний `next` можна прибрати з тунелю.
+5. `beer.danilapainter.studio` можна лишити або прибрати з тунелю.
 
 ## Щоденне
 
