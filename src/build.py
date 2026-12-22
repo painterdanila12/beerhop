@@ -25,7 +25,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "careers": "careers", "faq": "faq"}
-VERSION = "15"
+VERSION = "18"
 
 esc = html.escape
 
@@ -206,13 +206,6 @@ def footer(c):
     return f"""
 <footer class="foot">
   <div class="wrap">
-    <div class="foot__top">
-      <div class="foot__brand">
-        <img src="{c.asset('img/logo-round.svg')}" alt="beerhop" width="88" height="88" loading="lazy">
-        <p>{f['about']}</p>
-      </div>
-      <a class="btn btn--yellow" href="#" data-order role="button">{c.t['order']}</a>
-    </div>
     <div class="foot__grid">
       <div class="foot__col foot__col--locs">
         <h3><span class="dot dot--y"></span>{f['online_title']}</h3>
@@ -351,18 +344,23 @@ def silhouettes(c):
   </div>"""
 
 
-def cta_band(c, title, lead):
+# слои подсветки чёрной кнопки .neon: огонёк, его ореол, жёлтый при наведении и нажатии
+NEON = '<i class="neon__a"></i><i class="neon__b"></i><i class="neon__y"></i>'
+
+
+def cta_band(c, title, lead, over="s-light"):
+    """over — фон предыдущей секции: он виден в углах над дугой."""
     return f"""
-<section class="cta s-dark has-glow">
+<div class="{over}"><section class="cta s-dark has-glow">
   {silhouettes(c)}
   <div class="wrap cta__in reveal">
     <div>
       <h2 class="display display--md">{title}</h2>
       <p class="lead">{lead}</p>
     </div>
-    <button class="btn btn--yellow btn--lg" type="button" data-order>{T[c.lang]['home']['hero_cta']} {icon('arrow')}</button>
+    <button class="btn btn--lg neon" type="button" data-order>{NEON}{T[c.lang]['home']['hero_cta']} {icon('arrow')}</button>
   </div>
-</section>"""
+</section></div>"""
 
 
 def loc_card(c, loc):
@@ -399,16 +397,46 @@ def loc_card(c, loc):
 </article>"""
 
 
-# «Асортимент»: круги с рисунками assets/img/range-*.svg. Рисунок вставляется в страницу, цвет — currentColor и --cut (прорези).
+# «Асортимент»: круги с рисунками assets/img/range-*.svg. Рисунок вставляется в страницу, цвет — currentColor и --cut (прорези, цвет круга).
 RANGE_ART = ["range-beer", "range-cider", "range-packed", "range-snacks"]
 
 
-def range_item(name, title, text, on=False):
-    art = (ROOT / "assets/img" / f"{name}.svg").read_text(encoding="utf-8").strip()
-    return (f'<button type="button" class="range__it{" is-on" if on else ""}"><span class="range__pill">'
-            f'<span class="range__pic">{art}</span>'
-            f'<span class="range__txt"><b>{title}</b><span>{text}</span></span></span>'
-            f'<b class="range__cap" aria-hidden="true">{title}</b></button>')
+def range_section(c):
+    h = c.t["home"]
+    items = "".join(
+        f'<li class="range__it"><span class="range__c">{(ROOT / "assets/img" / f"{name}.svg").read_text(encoding="utf-8").strip()}</span>'
+        f'<h3>{t}</h3><p>{d}</p></li>'
+        for name, (t, d) in zip(RANGE_ART, h["range"]))
+    return f"""<section class="range">
+  <div class="range__top s-dark"><div class="wrap split-head">
+    <h2 class="ladder reveal">{ladder(h['range_title'])}</h2>
+    <p class="range__lead reveal">{h['range_lead']}</p>
+  </div></div>
+  <div class="wrap"><ul class="range__row reveal">{items}</ul></div>
+</section>"""
+
+
+def locs_section(c):
+    """Точки с доставкой строками; стрелка ведёт в магазин точки, а пока его нет — на карту."""
+    h = c.t["home"]
+    rows = ""
+    for l in SITE["locations"]:
+        if not l["online"]:
+            continue
+        # время не рвётся посередине при переносе строки
+        hours = l["hours"][c.lang].replace("–", "\u2060–\u2060").replace(" ", "\u00a0").replace("\u00a0·\u00a0", "\u00a0· ")
+        rows += (f'<li><a class="locs__row" href="{esc(l["order_url"] or l["map_url"])}" target="_blank" rel="noopener">'
+                 f'<b>{esc(loc_name(l, c.lang))}</b><span>{esc(l["address"][c.lang])}</span>'
+                 f'<span>{esc(hours) or h["locs_online"]}</span><i class="locs__go">{icon("arrow")}</i></a></li>')
+    return f"""<section class="sec s-light locs">
+  <div class="wrap">
+    <div class="split-head">
+      <h2 class="ladder reveal">{ladder(h['locs_title'])}</h2>
+      <div class="locs__side reveal"><p>{h['locs_lead']}</p><a class="btn btn--dark" href="{c.href('locations')}">{h['locs_btn']} {icon('arrow')}</a></div>
+    </div>
+    <ul class="locs__list reveal">{rows}</ul>
+  </div>
+</section>"""
 
 
 # Бокал из Figma: картинка без фона (485×1045 в координатах макета), поверх — пузырьки и звёздочки.
@@ -589,8 +617,6 @@ def page_home(c):
     steps = "".join(
         f'<li class="reveal"><span class="how__n" aria-hidden="true">{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></li>'
         for i, (t, d) in enumerate(h["steps"]))
-    rng = "".join(range_item(RANGE_ART[i], t, d, i == 0) for i, (t, d) in enumerate(h["range"]))
-    online_locs = "".join(loc_card(c, l) for l in SITE["locations"] if l["online"])
     main = f"""
 <section class="top s-dark">
   <div class="wrap top__in">
@@ -598,7 +624,7 @@ def page_home(c):
       <h1 class="ladder ladder--xl reveal">{ladder(h['hero_title'])}</h1>
       <p class="top__lead reveal">{h['hero_lead']}</p>
       <div class="btns reveal">
-        <button class="btn btn--yellow" type="button" data-order>{h['hero_cta']} {icon('arrow')}</button>
+        <button class="btn neon" type="button" data-order>{NEON}{h['hero_cta']} {icon('arrow')}</button>
         <a class="btn btn--ghost" href="{c.href('locations')}">{h['hero_cta2']}</a>
       </div>
     </div>
@@ -628,22 +654,9 @@ def page_home(c):
 
 {who_section(c)}
 
-<section class="sec s-dark">
-  <div class="wrap">
-    {sec_head(h['range_eyebrow'], h['range_title'], h['range_lead'])}
-    <div class="range reveal" data-range>{rng}</div>
-  </div>
-</section>
+{range_section(c)}
 
-<section class="sec s-light">
-  <div class="wrap">
-    <div class="sec-row">
-      {sec_head(h['locs_eyebrow'], h['locs_title'], h['locs_lead'])}
-      <a class="btn btn--dark reveal" href="{c.href('locations')}">{h['locs_btn']} {icon('arrow')}</a>
-    </div>
-    <div class="grid grid--3">{online_locs}</div>
-  </div>
-</section>
+{locs_section(c)}
 {cta_band(c, h['cta_title'], h['cta_lead'])}"""
     return layout(c, h["meta_title"], h["meta_desc"], main)
 
@@ -668,7 +681,7 @@ def page_delivery(c):
 <section class="sec s-gray">
   <div class="wrap"><div class="grid grid--2">{blocks}</div></div>
 </section>
-{cta_band(c, T[c.lang]['home']['cta_title'], T[c.lang]['home']['cta_lead'])}"""
+{cta_band(c, T[c.lang]['home']['cta_title'], T[c.lang]['home']['cta_lead'], "s-gray")}"""
     return layout(c, d["meta_title"], d["meta_desc"], main, has_map=True)
 
 
@@ -695,7 +708,7 @@ def page_locations(c):
     <div class="grid grid--3">{classic}</div>
   </div>
 </section>
-{cta_band(c, T[c.lang]['home']['cta_title'], T[c.lang]['home']['cta_lead'])}"""
+{cta_band(c, T[c.lang]['home']['cta_title'], T[c.lang]['home']['cta_lead'], "s-gray")}"""
     return layout(c, d["meta_title"], d["meta_desc"], main, has_map=True)
 
 

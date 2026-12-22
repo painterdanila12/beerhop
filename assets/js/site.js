@@ -67,17 +67,6 @@
     items.forEach(function (el) { el.classList.add('is-in'); });
   }
 
-  // «Асортимент»: раскрывается круг под курсором, в фокусе или по нажатию
-  document.querySelectorAll('[data-range]').forEach(function (row) {
-    var its = Array.prototype.slice.call(row.children);
-    its.forEach(function (it) {
-      function open() { its.forEach(function (x) { x.classList.toggle('is-on', x === it); }); }
-      it.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') open(); });
-      it.addEventListener('focus', open);
-      it.addEventListener('click', open);
-    });
-  });
-
   // вакансия из карточки подставляется в форму
   document.querySelectorAll('[data-job]').forEach(function (a) {
     a.addEventListener('click', function () {
