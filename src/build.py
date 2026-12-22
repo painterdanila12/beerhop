@@ -9,6 +9,7 @@
 import html
 import json
 import os
+import random
 import shutil
 import sys
 from pathlib import Path
@@ -24,7 +25,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "careers": "careers", "faq": "faq"}
-VERSION = "3"
+VERSION = "11"
 
 esc = html.escape
 
@@ -298,6 +299,9 @@ def layout(c, title, desc, main, has_map=False):
 {order_sheet(c)}
 {age_gate(c)}
 <script src="{c.asset('js/site.js')}" defer></script>
+<script src="{c.asset('js/glow.js')}" defer></script>
+<script src="{c.asset('js/who.js')}" defer></script>
+<script src="{c.asset('js/perks.js')}" defer></script>
 {map_scripts(c) if has_map else ''}
 </body>
 </html>
@@ -306,9 +310,26 @@ def layout(c, title, desc, main, has_map=False):
 
 # ---------- блоки ----------
 
+# Жидкий свет (assets/js/glow.js). Лента: p — 4 точки кривой Безье (x, y в долях блока), r — толщина в начале и конце.
+def rib(p, r):
+    return {"p": p, "r": r}
+
+
+def glow(ribs, small=None):
+    """small — раскладка для экранов до 1080 px, чтобы свет не попадал на текст."""
+    s = f" data-glow-s='{json.dumps(small)}'" if small else ""
+    return f"<canvas class=\"glow\" aria-hidden=\"true\" data-glow='{json.dumps(ribs)}'{s}></canvas>"
+
+
+GLOW_HERO = glow([rib([.72, -.2, .8, .3, 1.02, -.05, 1.03, .8], [.14, .19]), rib([-.08, .26, .1, .3, .04, .7, -.1, .84], [.1, .12])],
+                 [rib([.42, -.1, .7, .06, .95, -.03, 1.14, .2], [.15, .18])])
+GLOW_PAGE = glow([rib([.76, -.2, .84, .22, .98, -.08, 1.04, .62], [.13, .18])],
+                 [rib([.6, -.12, .8, .02, .98, -.05, 1.14, .1], [.1, .13])])
+
+
 def page_hero(eyebrow, title, lead, extra=""):
     return f"""
-<section class="phero s-dark">
+<section class="phero s-dark has-glow">{GLOW_PAGE}
   <div class="wrap">
     <p class="eyebrow reveal">{eyebrow}</p>
     <h1 class="display reveal">{title}</h1>
@@ -324,15 +345,23 @@ def sec_head(eyebrow, title, lead="", center=False):
     return f'<div class="sec-head{cls} reveal"><p class="eyebrow">{eyebrow}</p><h2 class="h2">{title}</h2>{lead_html}</div>'
 
 
+def silhouettes(c):
+    """Фото: руки с бутылкой и бокалом против круга жёлтого света."""
+    return f"""<div class="scene" aria-hidden="true">
+    <img src="{c.asset('img/cheers.webp')}" width="1024" height="1024" alt="" loading="lazy" decoding="async">
+  </div>"""
+
+
 def cta_band(c, title, lead):
     return f"""
-<section class="cta s-yellow">
+<section class="cta s-dark has-glow">
+  {silhouettes(c)}
   <div class="wrap cta__in reveal">
     <div>
       <h2 class="display display--md">{title}</h2>
       <p class="lead">{lead}</p>
     </div>
-    <button class="btn btn--dark btn--lg" type="button" data-order>{T[c.lang]['home']['hero_cta']} {icon('arrow')}</button>
+    <button class="btn btn--yellow btn--lg" type="button" data-order>{T[c.lang]['home']['hero_cta']} {icon('arrow')}</button>
   </div>
 </section>"""
 
@@ -371,40 +400,91 @@ def loc_card(c, loc):
 </article>"""
 
 
-def beer_glass(c):
+# «Асортимент»: круги с рисунками assets/img/range-*.svg. Рисунок вставляется в страницу, цвет — currentColor и --cut (прорези).
+RANGE_ART = ["range-beer", "range-cider", "range-packed", "range-snacks"]
+
+
+def range_item(name, title, text, on=False):
+    art = (ROOT / "assets/img" / f"{name}.svg").read_text(encoding="utf-8").strip()
+    return (f'<button type="button" class="range__it{" is-on" if on else ""}"><span class="range__pill">'
+            f'<span class="range__pic">{art}</span>'
+            f'<span class="range__txt"><b>{title}</b><span>{text}</span></span></span>'
+            f'<b class="range__cap" aria-hidden="true">{title}</b></button>')
+
+
+# Бокал из Figma: картинка без фона (485×1045 в координатах макета), поверх — пузырьки и звёздочки.
+# Звёздочка: файл, x, y, ширина, высота, длительность и сдвиг анимации (с).
+GLASS_W, GLASS_H = 485, 1045
+STARS = [
+    ("star-1", 395, -7, 153, 210, 5.2, -1.6),
+    ("star-2", 392, -7, 84, 130, 4.2, -3.4),
+    ("star-3", 49, 737, 104, 153, 4.8, -0.4),
+    ("star-4", 50, 703, 77, 122, 3.8, -2.3),
+]
+
+
+# «Для кого»: карусель по кругу (assets/js/who.js). Файл assets/img/who-*.webp, размеры, точка кадрирования.
+WHO_PHOTOS = [("home", 1024, "62% 100%"), ("friends", 1024, "64% 50%"), ("match", 1365, "60% 55%"),
+              ("work", 1024, "45% 50%"), ("rain", 1024, "22% 50%"), ("new", 1024, "50% 50%")]
+
+
+def who_section(c):
+    h = c.t["home"]
+    prev, nxt, of = h["who_ui"]
+    cards = "".join(
+        f'<article class="who__card"><figure class="who__ph"><img src="{c.asset(f"img/who-{name}.webp")}" width="1024" '
+        f'height="{ht}" alt="" loading="lazy" decoding="async" draggable="false" style="object-position:{pos}">'
+        f'<h3>{t}</h3></figure><p>{d}</p></article>'
+        for (name, ht, pos), (t, d) in zip(WHO_PHOTOS, h["who"]))
+    chev = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+            'stroke-linejoin="round" aria-hidden="true"><path d="{}"/></svg>')
+    return f"""<section class="sec s-light who" data-who>
+  <div class="wrap who__in">
+    <div class="who__t reveal"><p class="eyebrow">{h['who_eyebrow']}</p><h2 class="h2">{h['who_title']}</h2></div>
+    <div class="who__loop reveal" tabindex="0" role="region" aria-label="{h['who_eyebrow']}">{cards}</div>
+    <div class="who__nav">
+      <button class="who__btn" type="button" aria-label="{prev}">{chev.format('M15 5l-7 7 7 7')}</button>
+      <button class="who__btn" type="button" aria-label="{nxt}">{chev.format('M9 5l7 7-7 7')}</button>
+      <span class="who__n" data-of="{of}" aria-live="polite"></span>
+    </div>
+  </div>
+</section>"""
+
+
+def beer_bubbles():
+    """Пузырьки: цепочки со дна, как в настоящем пиве, и одиночные от стенок."""
+    rnd = random.Random(26)  # одинаковая картинка при каждой сборке
+    spots = []
+    for x in (186, 214, 243, 262, 287, 312):  # цепочки: один x, ровный шаг по времени
+        dur, y, n = rnd.uniform(4.6, 6.4), rnd.uniform(830, 885), 5
+        shift = rnd.random()
+        spots += [(x + rnd.uniform(-2, 2), y, rnd.uniform(2, 4.2), dur, (i / n + shift) % 1) for i in range(n)]
+    for x, y in ((112, 440), (128, 500), (150, 610), (172, 720), (372, 470), (352, 560), (338, 660), (322, 760),
+                 (200, 800), (300, 840), (228, 870), (272, 850)):
+        spots.append((x, y, rnd.uniform(3.6, 7), (y - 230) / rnd.uniform(95, 125), rnd.random()))
+    out = []
+    for x, y, r, dur, phase in spots:
+        top = 292 if 250 < x < 385 else 232  # нижний край пены над этим местом
+        out.append(
+            f'<g class="bub" style="--rise:{top - y:.0f}px;--p:{phase:.2f};--d:{dur:.1f}s">'
+            f'<g class="bub__in"><circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.1f}"/>'
+            f'<circle class="bub__hi" cx="{x - r * .3:.1f}" cy="{y - r * .3:.1f}" r="{r * .3:.1f}"/></g></g>')
+    return "".join(out)
+
+
+def beer_glass(c, chips=True):
+    stars = "".join(
+        f'<span class="star" style="left:{x / GLASS_W:.2%};top:{y / GLASS_H:.2%};width:{w / GLASS_W:.2%};--d:{d}s;--s:{s}s">'
+        f'<img src="{c.asset(f"img/{name}.webp")}" width="{w}" height="{h}" alt=""></span>'
+        for name, x, y, w, h, d, s in STARS)
+    tags = f"""<span class="chip chip--cold">{icon('snow')} {c.t['chip_cold']}</span>
+  <span class="chip chip--fast">{icon('clock')} {c.t['chip_fast']}</span>""" if chips else ""
     return f"""
 <div class="glass reveal" aria-hidden="true">
-  <svg viewBox="0 10 360 470" class="glass__svg">
-    <defs>
-      <clipPath id="gl"><path d="M62 70h236l-26 370a20 20 0 0 1-20 18H108a20 20 0 0 1-20-18L62 70z"/></clipPath>
-      <linearGradient id="beer" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#FFD400"/><stop offset="1" stop-color="#F0A800"/>
-      </linearGradient>
-    </defs>
-    <g clip-path="url(#gl)">
-      <rect x="40" y="60" width="280" height="420" fill="#1a1a18"/>
-      <rect class="glass__beer" x="40" y="128" width="280" height="350" fill="url(#beer)"/>
-      <g class="glass__bubbles" fill="#fff8d6">
-        <circle cx="120" cy="420" r="3"/><circle cx="160" cy="440" r="2"/><circle cx="210" cy="430" r="3.5"/>
-        <circle cx="245" cy="410" r="2"/><circle cx="140" cy="380" r="2.5"/><circle cx="190" cy="400" r="2"/>
-        <circle cx="230" cy="450" r="2.5"/><circle cx="175" cy="455" r="3"/>
-      </g>
-      <path d="M40 140c20-8 30 6 50-2s32-8 52 0 30 6 50-2 30-8 50 0 30 6 50-2V60H40z" fill="#fbfaf5"/>
-      <rect x="84" y="150" width="14" height="280" rx="7" fill="#fff" opacity=".22"/>
-    </g>
-    <path d="M62 70h236l-26 370a20 20 0 0 1-20 18H108a20 20 0 0 1-20-18L62 70z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
-    <g fill="#fbfaf5">
-      <circle cx="84" cy="84" r="24"/><circle cx="124" cy="66" r="30"/><circle cx="176" cy="58" r="34"/>
-      <circle cx="228" cy="66" r="30"/><circle cx="272" cy="82" r="26"/><rect x="62" y="70" width="236" height="40"/>
-    </g>
-    <g fill="#e9e7dd"><circle cx="110" cy="92" r="4"/><circle cx="160" cy="80" r="3"/><circle cx="206" cy="94" r="4.5"/><circle cx="252" cy="88" r="3"/><circle cx="140" cy="104" r="2.5"/></g>
-    <g fill="#fff" opacity=".55">
-      <ellipse cx="250" cy="200" rx="3" ry="5"/><ellipse cx="262" cy="260" rx="2.5" ry="4"/><ellipse cx="236" cy="310" rx="3" ry="5"/>
-      <ellipse cx="120" cy="250" rx="2.5" ry="4"/><ellipse cx="132" cy="340" rx="3" ry="5"/><ellipse cx="256" cy="372" rx="2" ry="3.5"/>
-    </g>
-  </svg>
-  <span class="chip chip--cold">{icon('snow')} {c.t['chip_cold']}</span>
-  <span class="chip chip--fast">{icon('clock')} {c.t['chip_fast']}</span>
+  <img class="glass__img" src="{c.asset('img/beer-glass.webp')}" width="{GLASS_W}" height="{GLASS_H}" alt="">
+  <svg class="glass__bubbles" viewBox="0 0 {GLASS_W} {GLASS_H}">{beer_bubbles()}</svg>
+  {stars}
+  {tags}
 </div>"""
 
 
@@ -467,6 +547,25 @@ def fmt_km(m):
     return f"{km:.1f}".rstrip("0").rstrip(".")
 
 
+def perks(c):
+    """«Чому наша доставка»: келих в центре, тезисы по бокам; подробности — по наведению или нажатию (assets/js/perks.js)."""
+    w = c.t["home"]["why"]
+
+    def item(key, title, accent=""):
+        lead = f"<strong>{accent}</strong>" if accent else ""
+        return f"""<li class="reveal"><div class="perk" data-perk>
+        <h3><button class="perk__btn" type="button" aria-expanded="false" aria-controls="perk-{key}"><span>{title}</span><i>{icon('plus')}</i></button></h3>
+        <div class="perk__more" id="perk-{key}"><div><p>{lead}{w[key + '_d']}</p></div></div>
+      </div></li>"""
+    left = item("cold", w["cold_t"]) + item("fast", w["fast_big"], w["fast_t"]) + item("fresh", w["fresh_t"])
+    right = item("free", w["free_t"], w["free_big"]) + item("door", w["door_t"]) + item("area", w["area_t"])
+    return f"""<div class="perks">
+      <ul class="perks__col perks__col--l">{left}</ul>
+      <div class="perks__glass">{beer_glass(c, chips=False)}</div>
+      <ul class="perks__col">{right}</ul>
+    </div>"""
+
+
 # ---------- страницы ----------
 
 def page_home(c):
@@ -477,18 +576,10 @@ def page_home(c):
     steps = "".join(
         f'<li class="step reveal"><span class="step__n">{i + 1:02d}</span><h3>{t}</h3><p>{d}</p></li>'
         for i, (t, d) in enumerate(h["steps"]))
-    w = h["why"]
-    who_icons = ["home", "people", "ball", "clock", "car", "spark"]
-    who = "".join(
-        f'<article class="card reveal">{icon(who_icons[i], "ic ic--lg")}<h3>{t}</h3><p>{d}</p></article>'
-        for i, (t, d) in enumerate(h["who"]))
-    range_icons = ["keg", "apple", "bottle", "snack"]
-    rng = "".join(
-        f'<article class="card card--dark reveal">{icon(range_icons[i], "ic ic--lg ic--y")}<h3>{t}</h3><p>{d}</p></article>'
-        for i, (t, d) in enumerate(h["range"]))
+    rng = "".join(range_item(RANGE_ART[i], t, d, i == 0) for i, (t, d) in enumerate(h["range"]))
     online_locs = "".join(loc_card(c, l) for l in SITE["locations"] if l["online"])
     main = f"""
-<section class="hero s-dark">
+<section class="hero s-dark has-glow">{GLOW_HERO}
   <div class="wrap hero__in">
     <div class="hero__txt">
       <p class="eyebrow reveal">{h['hero_eyebrow']}</p>
@@ -499,7 +590,6 @@ def page_home(c):
         <a class="btn btn--ghost btn--lg" href="{c.href('locations')}">{h['hero_cta2']}</a>
       </div>
     </div>
-    {beer_glass(c)}
   </div>
   <div class="wrap"><div class="facts reveal">{facts}</div></div>
 </section>
@@ -520,40 +610,19 @@ def page_home(c):
   </div>
 </section>
 
-<section class="sec s-dark" id="why">
+<section class="sec s-dark why" id="why">
   <div class="wrap">
-    {sec_head(h['why_eyebrow'], h['why_title'])}
-    <div class="bento">
-      <article class="tile tile--cold reveal">
-        <div class="tile__art">{icon('snow', 'ic ic--huge')}</div>
-        <div><h3>{w['cold_t']}</h3><p>{w['cold_d']}</p></div>
-      </article>
-      <article class="tile tile--yellow reveal">
-        <strong class="tile__big">{w['fast_big']}</strong>
-        <div><h3>{w['fast_t']}</h3><p>{w['fast_d']}</p></div>
-      </article>
-      <article class="tile tile--free reveal">
-        <strong class="tile__big tile__big--y">{w['free_big']}</strong>
-        <div><h3>{w['free_t']}</h3><p>{w['free_d']}</p></div>
-      </article>
-      <article class="tile reveal">{icon('drop', 'ic ic--lg ic--y')}<h3>{w['fresh_t']}</h3><p>{w['fresh_d']}</p></article>
-      <article class="tile reveal">{icon('door', 'ic ic--lg ic--y')}<h3>{w['door_t']}</h3><p>{w['door_d']}</p></article>
-      <article class="tile reveal">{icon('pin', 'ic ic--lg ic--y')}<h3>{w['area_t']}</h3><p>{w['area_d']}</p></article>
-    </div>
+    {sec_head(h['why_eyebrow'], h['why_title'], center=True)}
+    {perks(c)}
   </div>
 </section>
 
-<section class="sec s-light">
-  <div class="wrap">
-    {sec_head(h['who_eyebrow'], h['who_title'])}
-    <div class="grid grid--3">{who}</div>
-  </div>
-</section>
+{who_section(c)}
 
-<section class="sec s-gray">
+<section class="sec s-dark">
   <div class="wrap">
     {sec_head(h['range_eyebrow'], h['range_title'], h['range_lead'])}
-    <div class="grid grid--4">{rng}</div>
+    <div class="range reveal" data-range>{rng}</div>
   </div>
 </section>
 
