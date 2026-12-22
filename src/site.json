@@ -1,0 +1,209 @@
+{
+  "_note": "Настройки сайта и все точки. Правьте здесь, затем: python3 src/build.py. draft: true — адрес ещё не известен, карточка показывается как «Адреса уточнюється». demo: true — точка стоит на карте в примерном месте, чтобы показать работу карты; заменить на реальные lat/lng.",
+  "base_url": "https://beerhop.top",
+  "instagram": "https://www.instagram.com/beerhop.ua/",
+  "instagram_handle": "@beerhop.ua",
+  "email_partners": "partners@beerhop.top",
+  "email_jobs": "jobs@beerhop.top",
+  "phone": "",
+  "locations": [
+    {
+      "id": "parkove",
+      "online": true,
+      "draft": false,
+      "name": {
+        "uk": "Паркове Місто",
+        "ru": "Парковый Город",
+        "en": "Parkove Misto"
+      },
+      "address": {
+        "uk": "ЖК «Паркове Місто», Київ",
+        "ru": "ЖК «Парковый Город», Киев",
+        "en": "Parkove Misto residential complex, Kyiv"
+      },
+      "zone": {
+        "uk": "ЖК «Паркове Місто» і найближчі будинки",
+        "ru": "ЖК «Парковый Город» и ближайшие дома",
+        "en": "Parkove Misto and nearby buildings"
+      },
+      "hours": {
+        "uk": "Пн–Пт 11:00–23:00 · Сб–Нд 10:00–23:00",
+        "ru": "Пн–Пт 11:00–23:00 · Сб–Вс 10:00–23:00",
+        "en": "Mon–Fri 11:00–23:00 · Sat–Sun 10:00–23:00"
+      },
+      "order_url": "https://parkove.beerhop.top",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=%D0%96%D0%9A+%D0%9F%D0%B0%D1%80%D0%BA%D0%BE%D0%B2%D0%B5+%D0%9C%D1%96%D1%81%D1%82%D0%BE+%D0%9A%D0%B8%D1%97%D0%B2",
+      "lat": 50.5103,
+      "lng": 30.4478,
+      "demo": false
+    },
+    {
+      "id": "obolon",
+      "online": true,
+      "draft": false,
+      "name": {
+        "uk": "Оболонь",
+        "ru": "Оболонь",
+        "en": "Obolon"
+      },
+      "address": {
+        "uk": "Оболонський просп., 6А, Київ",
+        "ru": "Оболонский просп., 6А, Киев",
+        "en": "6A Obolonskyi Ave, Kyiv"
+      },
+      "zone": {
+        "uk": "",
+        "ru": "",
+        "en": ""
+      },
+      "hours": {
+        "uk": "",
+        "ru": "",
+        "en": ""
+      },
+      "order_url": "",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=%D0%9E%D0%B1%D0%BE%D0%BB%D0%BE%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D0%B9%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%206%D0%90%2C%20%D0%9A%D0%B8%D1%97%D0%B2",
+      "lat": 50.5007,
+      "lng": 30.4994,
+      "demo": false
+    },
+    {
+      "id": "minska",
+      "online": true,
+      "draft": false,
+      "name": {
+        "uk": "Мінська",
+        "ru": "Минская",
+        "en": "Minska"
+      },
+      "address": {
+        "uk": "вул. Левка Лук’яненка, 14А, Київ",
+        "ru": "ул. Левка Лукьяненко, 14А, Киев",
+        "en": "14A Levka Lukianenka St, Kyiv"
+      },
+      "zone": {
+        "uk": "",
+        "ru": "",
+        "en": ""
+      },
+      "hours": {
+        "uk": "",
+        "ru": "",
+        "en": ""
+      },
+      "order_url": "",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=%D0%B2%D1%83%D0%BB%D0%B8%D1%86%D1%8F%20%D0%9B%D0%B5%D0%B2%D0%BA%D0%B0%20%D0%9B%D1%83%D0%BA%27%D1%8F%D0%BD%D0%B5%D0%BD%D0%BA%D0%B0%2014%D0%90%2C%20%D0%9A%D0%B8%D1%97%D0%B2",
+      "lat": 50.5113,
+      "lng": 30.4974,
+      "demo": false
+    },
+    {
+      "id": "classic-1",
+      "online": false,
+      "draft": true,
+      "name": {
+        "uk": "Локація 3",
+        "ru": "Локация 3",
+        "en": "Location 3"
+      },
+      "address": {
+        "uk": "",
+        "ru": "",
+        "en": ""
+      },
+      "zone": {
+        "uk": "",
+        "ru": "",
+        "en": ""
+      },
+      "hours": {
+        "uk": "",
+        "ru": "",
+        "en": ""
+      },
+      "order_url": "",
+      "map_url": "",
+      "lat": 50.449,
+      "lng": 30.516,
+      "demo": true
+    },
+    {
+      "id": "classic-2",
+      "online": false,
+      "draft": true,
+      "name": {
+        "uk": "Локація 4",
+        "ru": "Локация 4",
+        "en": "Location 4"
+      },
+      "address": {
+        "uk": "",
+        "ru": "",
+        "en": ""
+      },
+      "zone": {
+        "uk": "",
+        "ru": "",
+        "en": ""
+      },
+      "hours": {
+        "uk": "",
+        "ru": "",
+        "en": ""
+      },
+      "order_url": "",
+      "map_url": "",
+      "lat": 50.457,
+      "lng": 30.391,
+      "demo": true
+    },
+    {
+      "id": "classic-3",
+      "online": false,
+      "draft": true,
+      "name": {
+        "uk": "Локація 5",
+        "ru": "Локация 5",
+        "en": "Location 5"
+      },
+      "address": {
+        "uk": "",
+        "ru": "",
+        "en": ""
+      },
+      "zone": {
+        "uk": "",
+        "ru": "",
+        "en": ""
+      },
+      "hours": {
+        "uk": "",
+        "ru": "",
+        "en": ""
+      },
+      "order_url": "",
+      "map_url": "",
+      "lat": 50.428,
+      "lng": 30.542,
+      "demo": true
+    }
+  ],
+  "_zones_note": "Кольца доставки на карте. radius_m — радиус в метрах от магазина; price — текст цены (например «49 ₴») или null, чтобы не показывать. ЗНАЧЕНИЯ — ПРИМЕР, заменить реальными. У точки можно задать свои zones.",
+  "delivery_zones": [
+    {
+      "key": "free",
+      "radius_m": 2500,
+      "price": null
+    },
+    {
+      "key": "cheap",
+      "radius_m": 5000,
+      "price": null
+    },
+    {
+      "key": "paid",
+      "radius_m": 8000,
+      "price": null
+    }
+  ]
+}

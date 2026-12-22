@@ -1,0 +1,775 @@
+#!/usr/bin/env python3
+"""Сборка сайта beerhop.top в папку dist/.
+
+  python3 src/build.py            — для сервера (ссылки вида /delivery/)
+  python3 src/build.py --preview  — для просмотра файлами (ссылки на index.html)
+
+Тексты — src/content.py, точки и контакты — src/site.json, стили и скрипты — assets/.
+"""
+import html
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+from content import T  # noqa: E402
+
+SITE = json.loads((ROOT / "src" / "site.json").read_text(encoding="utf-8"))
+DIST = ROOT / "dist"
+PREVIEW = "--preview" in sys.argv
+LANGS = ["uk", "ru", "en"]
+PAGES = ["home", "delivery", "locations", "partners", "careers", "faq"]
+SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
+        "partners": "partners", "careers": "careers", "faq": "faq"}
+VERSION = "3"
+
+esc = html.escape
+
+
+# ---------- адреса ----------
+
+def parts(lang, key):
+    p = [] if lang == "uk" else [lang]
+    if SLUG[key]:
+        p.append(SLUG[key])
+    return p
+
+
+def abs_url(lang, key):
+    p = parts(lang, key)
+    return SITE["base_url"] + "/" + ("/".join(p) + "/" if p else "")
+
+
+class Ctx:
+    def __init__(self, lang, key):
+        self.lang, self.key = lang, key
+        self.t = T[lang]
+        self.depth = len(parts(lang, key))
+        self.up = "../" * self.depth
+
+    def href(self, key, lang=None, anchor=""):
+        p = parts(lang or self.lang, key)
+        path = "/".join(p) + "/" if p else ""
+        if PREVIEW:
+            path += "index.html"
+        out = self.up + path
+        return (out or "./") + anchor
+
+    def asset(self, path):
+        return f"{self.up}assets/{path}?v={VERSION}"
+
+
+# ---------- иконки ----------
+
+def icon(name, cls="ic"):
+    paths = {
+        "snow": '<path d="M12 2v20M4.9 6.5l14.2 11M4.9 17.5l14.2-11"/><path d="M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2M3.6 9.9l3.2.7-.9 3.1M20.4 14.1l-3.2-.7.9-3.1M3.6 14.1l3.2-.7-.9-3.1M20.4 9.9l-3.2.7.9 3.1"/>',
+        "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        "tag": '<path d="M3 12.6V4a1 1 0 0 1 1-1h8.6a1 1 0 0 1 .7.3l7.4 7.4a1 1 0 0 1 0 1.4l-8.6 8.6a1 1 0 0 1-1.4 0l-7.4-7.4a1 1 0 0 1-.3-.7z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+        "drop": '<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9 14.5a3 3 0 0 0 3 3"/>',
+        "door": '<path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="15" cy="12" r="1"/>',
+        "pin": '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+        "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+        "ext": '<path d="M7 17 17 7M9 7h8v8"/>',
+        "insta": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>',
+        "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/>',
+        "menu": '<path d="M4 8h16M4 16h16"/>',
+        "close": '<path d="M6 6l12 12M18 6 6 18"/>',
+        "plus": '<path d="M12 5v14M5 12h14"/>',
+        "fridge": '<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 10h12M9 6v1.5M9 13v3"/>',
+        "bag": '<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+        "route": '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+        "glass": '<path d="M6 3h12l-1.5 17a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1L6 3z"/><path d="M6.5 8h11"/>',
+        "people": '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
+        "ball": '<circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.7h-5L8 10.4l4-2.9zM12 3v4.5M20.6 9.5l-4.6.9M17.3 19.3l-2.8-4.2M6.7 19.3l2.8-4.2M3.4 9.5l4.6.9"/>',
+        "home": '<path d="M3 11 12 4l9 7M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+        "car": '<path d="M4 16V12l2-5h12l2 5v4M4 16h16M4 16v2M20 16v2"/><circle cx="7.5" cy="13.5" r=".8"/><circle cx="16.5" cy="13.5" r=".8"/><path d="M3 21 21 3"/>',
+        "spark": '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+        "keg": '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M5 8h14M5 16h14M10 3v2h4V3"/>',
+        "apple": '<path d="M12 7c-1.5-1.3-6-1.6-6 4 0 4.5 3 9 6 8 3 1 6-3.5 6-8 0-5.6-4.5-5.3-6-4z"/><path d="M12 7c0-2 1-3.5 3-4"/>',
+        "bottle": '<path d="M10 2h4v4l2 3v12a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3V2z"/><path d="M8 13h8"/>',
+        "snack": '<path d="M4 15c2-6 14-6 16 0l-2 5H6l-2-5z"/><path d="M9 11V5M12 10V4M15 11V5"/>',
+        "store": '<path d="M4 9h16l-1-5H5L4 9zM5 9v11h14V9"/><path d="M10 20v-5h4v5"/>',
+        "brew": '<path d="M5 21V10l7-6 7 6v11"/><path d="M9 21v-6h6v6M3 21h18"/>',
+        "event": '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+        "key": '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l2 2M15 8l2 2"/>',
+        "check": '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+        "book": '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M19 19v2H6"/>',
+        "smile": '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
+    }
+    return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{paths[name]}</svg>')
+
+
+# ---------- общие части ----------
+
+def head(c, title, desc, has_map=False):
+    alts = "".join(f'<link rel="alternate" hreflang="{l}" href="{abs_url(l, c.key)}">' for l in LANGS)
+    alts += f'<link rel="alternate" hreflang="x-default" href="{abs_url("uk", c.key)}">'
+    ld = {
+        "@context": "https://schema.org", "@type": "Organization", "name": "beerhop",
+        "url": SITE["base_url"], "logo": SITE["base_url"] + "/assets/img/logo-round.svg",
+        "sameAs": [SITE["instagram"]],
+    }
+    return f"""<!doctype html>
+<html lang="{c.t['html_lang']}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{abs_url(c.lang, c.key)}">
+{alts}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="beerhop">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{abs_url(c.lang, c.key)}">
+<meta property="og:locale" content="{c.t['og_locale']}">
+<meta property="og:image" content="{SITE['base_url']}/assets/img/og.png">
+<meta name="theme-color" content="#0b0b0a">
+<link rel="icon" href="{c.asset('img/icon.svg')}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap">
+{f'<link rel="stylesheet" href="{c.asset("vendor/leaflet/leaflet.css")}">' if has_map else ''}
+<link rel="stylesheet" href="{c.asset('css/site.css')}">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+</head>"""
+
+
+def lang_switch(c, cls="lang"):
+    items = []
+    for l in LANGS:
+        cur = ' aria-current="true"' if l == c.lang else ""
+        items.append(f'<a href="{c.href(c.key, l)}" hreflang="{l}" lang="{l}"{cur}>{T[l]["lang_label"]}</a>')
+    return f'<div class="{cls}" role="group" aria-label="Language">{"".join(items)}</div>'
+
+
+def cur(k, c):
+    return ' aria-current="page"' if k == c.key else ""
+
+
+def header(c):
+    links = "".join(
+        f'<a href="{c.href(k)}"{cur(k, c)}>{c.t["nav"][k]}</a>'
+        for k in PAGES)
+    mlinks = "".join(
+        f'<a href="{c.href(k)}"{cur(k, c)}>{c.t["nav"][k]}</a>'
+        for k in PAGES)
+    return f"""
+<a class="skip" href="#main">{c.t['skip']}</a>
+<header class="nav" id="nav">
+  <div class="nav__in wrap">
+    <a class="nav__logo" href="{c.href('home')}" aria-label="beerhop — {c.t['nav']['home']}">
+      <img src="{c.asset('img/logo-text-white.svg')}" alt="beerhop" width="62" height="43">
+    </a>
+    <nav class="nav__links" aria-label="{c.t['menu']}">{links}</nav>
+    <div class="nav__right">
+      {lang_switch(c)}
+      <button class="btn btn--yellow btn--sm" type="button" data-order>{c.t['order']}</button>
+      <button class="nav__burger" type="button" aria-controls="mnav" aria-expanded="false" aria-label="{c.t['menu']}" data-burger>
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mnav" id="mnav">
+    <nav class="mnav__links">{mlinks}</nav>
+    <div class="mnav__foot">
+      {lang_switch(c, 'lang lang--lg')}
+      <button class="btn btn--yellow btn--block" type="button" data-order>{c.t['order']}</button>
+    </div>
+  </div>
+</header>"""
+
+
+def loc_name(loc, lang):
+    return loc["name"][lang]
+
+
+def footer(c):
+    def loc_li(loc):
+        addr = loc["address"][c.lang] if not loc["draft"] else c.t["loc"]["soon"]
+        cls = ' class="is-draft"' if loc["draft"] else ""
+        return f'<li{cls}><strong>{esc(loc_name(loc, c.lang))}</strong><span>{esc(addr)}</span></li>'
+
+    online = "".join(loc_li(l) for l in SITE["locations"] if l["online"])
+    classic = "".join(loc_li(l) for l in SITE["locations"] if not l["online"])
+    nav = "".join(f'<li><a href="{c.href(k)}">{c.t["nav"][k]}</a></li>' for k in PAGES)
+    f = c.t["footer"]
+    phone = (f'<li><a href="tel:{SITE["phone"].replace(" ", "")}">{esc(SITE["phone"])}</a></li>'
+             if SITE.get("phone") else "")
+    return f"""
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <img src="{c.asset('img/logo-round.svg')}" alt="beerhop" width="88" height="88" loading="lazy">
+        <p>{f['about']}</p>
+      </div>
+      <a class="btn btn--yellow" href="#" data-order role="button">{c.t['order']}</a>
+    </div>
+    <div class="foot__grid">
+      <div class="foot__col foot__col--locs">
+        <h3><span class="dot dot--y"></span>{f['online_title']}</h3>
+        <ul class="foot__locs">{online}</ul>
+      </div>
+      <div class="foot__col foot__col--locs">
+        <h3><span class="dot"></span>{f['classic_title']}</h3>
+        <ul class="foot__locs">{classic}</ul>
+      </div>
+      <div class="foot__col">
+        <h3>{f['sections']}</h3>
+        <ul class="foot__nav">{nav}</ul>
+      </div>
+      <div class="foot__col">
+        <h3>{f['contacts']}</h3>
+        <ul class="foot__nav">
+          <li><a href="{SITE['instagram']}" target="_blank" rel="noopener">{icon('insta')} {SITE['instagram_handle']}</a></li>
+          {phone}
+        </ul>
+      </div>
+    </div>
+    <div class="foot__bottom">
+      <p class="foot__warn">{f['warning']} <span>{f['age']}</span></p>
+      <div class="foot__meta"><span>{f['rights']}</span><span class="foot__sub">beerhop.top</span>{lang_switch(c, 'lang lang--light')}</div>
+    </div>
+  </div>
+</footer>"""
+
+
+def order_sheet(c):
+    s, lo = c.t["sheet"], c.t["loc"]
+    rows = []
+    for loc in SITE["locations"]:
+        if not loc["online"]:
+            continue
+        if loc["draft"] or not loc["order_url"]:
+            sub = lo["soon"] if loc["draft"] else esc(loc["address"][c.lang])
+            rows.append(f'''<li class="sheet__row is-draft"><span class="sheet__ic">{icon('pin')}</span>
+              <span class="sheet__txt"><strong>{esc(loc_name(loc, c.lang))}</strong><span>{sub}</span></span>
+              <span class="sheet__go">{lo['soon_btn']}</span></li>''')
+        else:
+            rows.append(f'''<li><a class="sheet__row" href="{esc(loc['order_url'])}"><span class="sheet__ic">{icon('pin')}</span>
+              <span class="sheet__txt"><strong>{esc(loc_name(loc, c.lang))}</strong><span>{esc(loc['zone'][c.lang])}</span></span>
+              <span class="sheet__go">{icon('arrow')}</span></a></li>''')
+    return f"""
+<dialog class="sheet" id="order" aria-labelledby="order-title">
+  <div class="sheet__card">
+    <button class="sheet__x" type="button" data-close aria-label="{c.t['close']}">{icon('close')}</button>
+    <p class="eyebrow">{c.t['order']}</p>
+    <h2 id="order-title">{s['title']}</h2>
+    <p class="sheet__lead">{s['lead']}</p>
+    <ul class="sheet__list">{''.join(rows)}</ul>
+    <p class="sheet__note">{s['classic_note']} <a href="{c.href('locations')}">{s['all']} →</a></p>
+  </div>
+</dialog>"""
+
+
+def age_gate(c):
+    a = c.t["age"]
+    return f"""
+<div class="age" id="age" hidden>
+  <div class="age__card" role="dialog" aria-modal="true" aria-labelledby="age-title">
+    <img src="{c.asset('img/logo-round.svg')}" alt="" width="96" height="96">
+    <h2 id="age-title">{a['title']}</h2>
+    <p>{a['lead']}</p>
+    <div class="age__btns">
+      <button class="btn btn--yellow" type="button" data-age-yes>{a['yes']}</button>
+      <button class="btn btn--ghost-dark" type="button" data-age-no>{a['no']}</button>
+    </div>
+    <p class="age__denied" hidden data-age-denied>{a['denied']}</p>
+  </div>
+</div>"""
+
+
+def layout(c, title, desc, main, has_map=False):
+    return f"""{head(c, title, desc, has_map)}
+<body class="p-{c.key}">
+<script>try{{if(localStorage.getItem('bh-age')!=='1')document.documentElement.classList.add('age-pending')}}catch(e){{}}</script>
+{header(c)}
+<main id="main">
+{main}
+</main>
+{footer(c)}
+{order_sheet(c)}
+{age_gate(c)}
+<script src="{c.asset('js/site.js')}" defer></script>
+{map_scripts(c) if has_map else ''}
+</body>
+</html>
+"""
+
+
+# ---------- блоки ----------
+
+def page_hero(eyebrow, title, lead, extra=""):
+    return f"""
+<section class="phero s-dark">
+  <div class="wrap">
+    <p class="eyebrow reveal">{eyebrow}</p>
+    <h1 class="display reveal">{title}</h1>
+    <p class="lead reveal">{lead}</p>
+    {extra}
+  </div>
+</section>"""
+
+
+def sec_head(eyebrow, title, lead="", center=False):
+    cls = " sec-head--center" if center else ""
+    lead_html = f'<p class="lead">{lead}</p>' if lead else ""
+    return f'<div class="sec-head{cls} reveal"><p class="eyebrow">{eyebrow}</p><h2 class="h2">{title}</h2>{lead_html}</div>'
+
+
+def cta_band(c, title, lead):
+    return f"""
+<section class="cta s-yellow">
+  <div class="wrap cta__in reveal">
+    <div>
+      <h2 class="display display--md">{title}</h2>
+      <p class="lead">{lead}</p>
+    </div>
+    <button class="btn btn--dark btn--lg" type="button" data-order>{T[c.lang]['home']['hero_cta']} {icon('arrow')}</button>
+  </div>
+</section>"""
+
+
+def loc_card(c, loc):
+    lo = c.t["loc"]
+    badge = (f'<span class="badge badge--y">{lo["online"]}</span>' if loc["online"]
+             else f'<span class="badge">{lo["classic"]}</span>')
+    if loc["draft"]:
+        return f"""
+<article class="loc is-draft reveal">
+  {badge}
+  <h3>{esc(loc_name(loc, c.lang))}</h3>
+  <p class="loc__addr">{icon('pin')}<span>{lo['soon']}</span></p>
+  <div class="loc__actions"><span class="btn btn--muted btn--sm">{lo['soon_btn']}</span></div>
+</article>"""
+    rows = f'<p class="loc__addr">{icon("pin")}<span>{esc(loc["address"][c.lang])}</span></p>'
+    meta = ""
+    if loc["hours"][c.lang]:
+        meta += f'<div><dt>{lo["hours"]}</dt><dd>{esc(loc["hours"][c.lang])}</dd></div>'
+    if loc["online"] and loc["zone"][c.lang]:
+        meta += f'<div><dt>{lo["zone"]}</dt><dd>{esc(loc["zone"][c.lang])}</dd></div>'
+    if meta:
+        rows += f'<dl class="loc__meta">{meta}</dl>'
+    actions = ""
+    if loc["online"] and loc["order_url"]:
+        actions += f'<a class="btn btn--yellow btn--sm" href="{esc(loc["order_url"])}">{lo["order"]} {icon("arrow")}</a>'
+    if loc["map_url"]:
+        actions += f'<a class="btn btn--ghost btn--sm" href="{esc(loc["map_url"])}" target="_blank" rel="noopener">{icon("route")} {lo["route"]}</a>'
+    return f"""
+<article class="loc reveal">
+  {badge}
+  <h3>{esc(loc_name(loc, c.lang))}</h3>
+  {rows}
+  <div class="loc__actions">{actions}</div>
+</article>"""
+
+
+def beer_glass(c):
+    return f"""
+<div class="glass reveal" aria-hidden="true">
+  <svg viewBox="0 10 360 470" class="glass__svg">
+    <defs>
+      <clipPath id="gl"><path d="M62 70h236l-26 370a20 20 0 0 1-20 18H108a20 20 0 0 1-20-18L62 70z"/></clipPath>
+      <linearGradient id="beer" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFD400"/><stop offset="1" stop-color="#F0A800"/>
+      </linearGradient>
+    </defs>
+    <g clip-path="url(#gl)">
+      <rect x="40" y="60" width="280" height="420" fill="#1a1a18"/>
+      <rect class="glass__beer" x="40" y="128" width="280" height="350" fill="url(#beer)"/>
+      <g class="glass__bubbles" fill="#fff8d6">
+        <circle cx="120" cy="420" r="3"/><circle cx="160" cy="440" r="2"/><circle cx="210" cy="430" r="3.5"/>
+        <circle cx="245" cy="410" r="2"/><circle cx="140" cy="380" r="2.5"/><circle cx="190" cy="400" r="2"/>
+        <circle cx="230" cy="450" r="2.5"/><circle cx="175" cy="455" r="3"/>
+      </g>
+      <path d="M40 140c20-8 30 6 50-2s32-8 52 0 30 6 50-2 30-8 50 0 30 6 50-2V60H40z" fill="#fbfaf5"/>
+      <rect x="84" y="150" width="14" height="280" rx="7" fill="#fff" opacity=".22"/>
+    </g>
+    <path d="M62 70h236l-26 370a20 20 0 0 1-20 18H108a20 20 0 0 1-20-18L62 70z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+    <g fill="#fbfaf5">
+      <circle cx="84" cy="84" r="24"/><circle cx="124" cy="66" r="30"/><circle cx="176" cy="58" r="34"/>
+      <circle cx="228" cy="66" r="30"/><circle cx="272" cy="82" r="26"/><rect x="62" y="70" width="236" height="40"/>
+    </g>
+    <g fill="#e9e7dd"><circle cx="110" cy="92" r="4"/><circle cx="160" cy="80" r="3"/><circle cx="206" cy="94" r="4.5"/><circle cx="252" cy="88" r="3"/><circle cx="140" cy="104" r="2.5"/></g>
+    <g fill="#fff" opacity=".55">
+      <ellipse cx="250" cy="200" rx="3" ry="5"/><ellipse cx="262" cy="260" rx="2.5" ry="4"/><ellipse cx="236" cy="310" rx="3" ry="5"/>
+      <ellipse cx="120" cy="250" rx="2.5" ry="4"/><ellipse cx="132" cy="340" rx="3" ry="5"/><ellipse cx="256" cy="372" rx="2" ry="3.5"/>
+    </g>
+  </svg>
+  <span class="chip chip--cold">{icon('snow')} {c.t['chip_cold']}</span>
+  <span class="chip chip--fast">{icon('clock')} {c.t['chip_fast']}</span>
+</div>"""
+
+
+def map_scripts(c):
+    return (f'<script src="{c.asset("vendor/leaflet/leaflet.js")}" defer></script>'
+            f'<script src="{c.asset("js/map.js")}" defer></script>')
+
+
+def map_section(c, cls="s-dark"):
+    m = c.t["map"]
+    zones = SITE["delivery_zones"]
+    data = {
+        "zones": zones,
+        "t": {k: m[k] for k in ("zones", "upto", "result", "outside", "classic_tip", "order", "demo", "pick", "hint")},
+        "locs": [{
+            "id": l["id"], "lat": l["lat"], "lng": l["lng"], "online": l["online"], "demo": l.get("demo", False),
+            "name": loc_name(l, c.lang),
+            "address": l["address"][c.lang] if not l["draft"] else "",
+            "order_url": l["order_url"], "zones": l.get("zones"),
+        } for l in SITE["locations"] if "lat" in l],
+    }
+
+    def item(l):
+        demo = f'<span class="mlist__demo">{m["demo"]}</span>' if l.get("demo") else ""
+        addr = l["address"][c.lang] if not l["draft"] else c.t["loc"]["soon"]
+        dot = "dot dot--y" if l["online"] else "dot"
+        return (f'<li><button type="button" class="mlist__btn" data-loc="{l["id"]}"><span class="{dot}"></span>'
+                f'<span class="mlist__txt"><strong>{esc(loc_name(l, c.lang))}{demo}</strong><span>{esc(addr)}</span></span></button></li>')
+
+    online = "".join(item(l) for l in SITE["locations"] if l["online"] and "lat" in l)
+    classic = "".join(item(l) for l in SITE["locations"] if not l["online"] and "lat" in l)
+    legend = "".join(
+        f'<li class="legend__row legend__row--{z["key"]}"><span class="legend__sw"></span>'
+        f'<span class="legend__txt"><strong>{m["zones"][z["key"]]}</strong>'
+        f'<span data-zone-km="{z["key"]}">{m["upto"].format(km=fmt_km(z["radius_m"]))}</span></span>'
+        f'{"<b>" + esc(z["price"]) + "</b>" if z.get("price") else ""}</li>'
+        for z in zones)
+    return f"""
+<section class="sec {cls}" id="map">
+  <div class="wrap">
+    {sec_head(m['eyebrow'], m['title'], m['lead'])}
+    <div class="mapbox reveal">
+      <div class="mapbox__map" id="bh-map" role="application" aria-label="{m['eyebrow']}"></div>
+      <aside class="mapbox__side">
+        <ul class="legend">{legend}</ul>
+        <p class="mapcheck" data-mapcheck aria-live="polite">{m['hint']}</p>
+        <h3 class="mlist__h">{m['online']}</h3>
+        <ul class="mlist">{online}</ul>
+        <h3 class="mlist__h">{m['classic']}</h3>
+        <ul class="mlist">{classic}</ul>
+      </aside>
+    </div>
+  </div>
+  <script type="application/json" id="map-data">{json.dumps(data, ensure_ascii=False)}</script>
+</section>"""
+
+
+def fmt_km(m):
+    km = m / 1000
+    return f"{km:.1f}".rstrip("0").rstrip(".")
+
+
+# ---------- страницы ----------
+
+def page_home(c):
+    h = c.t["home"]
+    facts = "".join(f'<div class="fact"><strong>{b}</strong><span>{s}</span></div>' for b, s in h["facts"])
+    marquee_items = "".join(f"<span>{w}</span><i>★</i>" for w in h["marquee"])
+    about = "".join(f"<p>{p}</p>" for p in h["about"])
+    steps = "".join(
+        f'<li class="step reveal"><span class="step__n">{i + 1:02d}</span><h3>{t}</h3><p>{d}</p></li>'
+        for i, (t, d) in enumerate(h["steps"]))
+    w = h["why"]
+    who_icons = ["home", "people", "ball", "clock", "car", "spark"]
+    who = "".join(
+        f'<article class="card reveal">{icon(who_icons[i], "ic ic--lg")}<h3>{t}</h3><p>{d}</p></article>'
+        for i, (t, d) in enumerate(h["who"]))
+    range_icons = ["keg", "apple", "bottle", "snack"]
+    rng = "".join(
+        f'<article class="card card--dark reveal">{icon(range_icons[i], "ic ic--lg ic--y")}<h3>{t}</h3><p>{d}</p></article>'
+        for i, (t, d) in enumerate(h["range"]))
+    online_locs = "".join(loc_card(c, l) for l in SITE["locations"] if l["online"])
+    main = f"""
+<section class="hero s-dark">
+  <div class="wrap hero__in">
+    <div class="hero__txt">
+      <p class="eyebrow reveal">{h['hero_eyebrow']}</p>
+      <h1 class="display display--xl reveal">{h['hero_title']}</h1>
+      <p class="lead reveal">{h['hero_lead']}</p>
+      <div class="btns reveal">
+        <button class="btn btn--yellow btn--lg" type="button" data-order>{h['hero_cta']} {icon('arrow')}</button>
+        <a class="btn btn--ghost btn--lg" href="{c.href('locations')}">{h['hero_cta2']}</a>
+      </div>
+    </div>
+    {beer_glass(c)}
+  </div>
+  <div class="wrap"><div class="facts reveal">{facts}</div></div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="marquee__track">{marquee_items * 4}</div></div>
+
+<section class="sec s-light">
+  <div class="wrap split">
+    <div class="reveal"><p class="eyebrow">{h['about_eyebrow']}</p><h2 class="h2">{h['about_title']}</h2></div>
+    <div class="prose reveal">{about}</div>
+  </div>
+</section>
+
+<section class="sec s-gray">
+  <div class="wrap">
+    {sec_head(h['how_eyebrow'], h['how_title'])}
+    <ol class="steps">{steps}</ol>
+  </div>
+</section>
+
+<section class="sec s-dark" id="why">
+  <div class="wrap">
+    {sec_head(h['why_eyebrow'], h['why_title'])}
+    <div class="bento">
+      <article class="tile tile--cold reveal">
+        <div class="tile__art">{icon('snow', 'ic ic--huge')}</div>
+        <div><h3>{w['cold_t']}</h3><p>{w['cold_d']}</p></div>
+      </article>
+      <article class="tile tile--yellow reveal">
+        <strong class="tile__big">{w['fast_big']}</strong>
+        <div><h3>{w['fast_t']}</h3><p>{w['fast_d']}</p></div>
+      </article>
+      <article class="tile tile--free reveal">
+        <strong class="tile__big tile__big--y">{w['free_big']}</strong>
+        <div><h3>{w['free_t']}</h3><p>{w['free_d']}</p></div>
+      </article>
+      <article class="tile reveal">{icon('drop', 'ic ic--lg ic--y')}<h3>{w['fresh_t']}</h3><p>{w['fresh_d']}</p></article>
+      <article class="tile reveal">{icon('door', 'ic ic--lg ic--y')}<h3>{w['door_t']}</h3><p>{w['door_d']}</p></article>
+      <article class="tile reveal">{icon('pin', 'ic ic--lg ic--y')}<h3>{w['area_t']}</h3><p>{w['area_d']}</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec s-light">
+  <div class="wrap">
+    {sec_head(h['who_eyebrow'], h['who_title'])}
+    <div class="grid grid--3">{who}</div>
+  </div>
+</section>
+
+<section class="sec s-gray">
+  <div class="wrap">
+    {sec_head(h['range_eyebrow'], h['range_title'], h['range_lead'])}
+    <div class="grid grid--4">{rng}</div>
+  </div>
+</section>
+
+<section class="sec s-light">
+  <div class="wrap">
+    <div class="sec-row">
+      {sec_head(h['locs_eyebrow'], h['locs_title'], h['locs_lead'])}
+      <a class="btn btn--dark reveal" href="{c.href('locations')}">{h['locs_btn']} {icon('arrow')}</a>
+    </div>
+    <div class="grid grid--3">{online_locs}</div>
+  </div>
+</section>
+{cta_band(c, h['cta_title'], h['cta_lead'])}"""
+    return layout(c, h["meta_title"], h["meta_desc"], main)
+
+
+def page_delivery(c):
+    d = c.t["delivery"]
+    facts = "".join(f'<div class="fact"><strong>{b}</strong><span>{s}</span></div>' for b, s in d["facts"])
+    chain_icons = ["fridge", "glass", "bag", "route"]
+    chain = "".join(
+        f'<li class="chain__item reveal"><span class="chain__ic">{icon(chain_icons[i], "ic ic--lg")}</span><h3>{t}</h3><p>{x}</p></li>'
+        for i, (t, x) in enumerate(d["chain"]))
+    blocks = "".join(f'<article class="card card--white reveal"><h3>{t}</h3><p>{x}</p></article>' for t, x in d["blocks"])
+    main = f"""
+{page_hero(d['eyebrow'], d['title'], d['lead'], f'<div class="facts facts--4 reveal">{facts}</div>')}
+{map_section(c, "s-dark sec--flush")}
+<section class="sec s-light">
+  <div class="wrap">
+    {sec_head(d['chain_eyebrow'], d['chain_title'])}
+    <ol class="chain">{chain}</ol>
+  </div>
+</section>
+<section class="sec s-gray">
+  <div class="wrap"><div class="grid grid--2">{blocks}</div></div>
+</section>
+{cta_band(c, T[c.lang]['home']['cta_title'], T[c.lang]['home']['cta_lead'])}"""
+    return layout(c, d["meta_title"], d["meta_desc"], main, has_map=True)
+
+
+def page_locations(c):
+    d = c.t["locations"]
+    online = "".join(loc_card(c, l) for l in SITE["locations"] if l["online"])
+    classic = "".join(loc_card(c, l) for l in SITE["locations"] if not l["online"])
+    n_on = sum(1 for l in SITE["locations"] if l["online"])
+    n_cl = len(SITE["locations"]) - n_on
+    jump = (f'<div class="btns reveal"><a class="btn btn--yellow" href="#online">{d["online_title"]} <span class="count">{n_on}</span></a>'
+            f'<a class="btn btn--ghost" href="#classic">{d["classic_title"]} <span class="count">{n_cl}</span></a></div>')
+    main = f"""
+{page_hero(d['eyebrow'], d['title'], d['lead'], jump)}
+{map_section(c, "s-dark sec--flush")}
+<section class="sec s-light" id="online">
+  <div class="wrap">
+    {sec_head('<span class="dot dot--y"></span>' + T[c.lang]['loc']['online'], d['online_title'], d['online_lead'])}
+    <div class="grid grid--3">{online}</div>
+  </div>
+</section>
+<section class="sec s-gray" id="classic">
+  <div class="wrap">
+    {sec_head('<span class="dot"></span>' + T[c.lang]['loc']['classic'], d['classic_title'], d['classic_lead'])}
+    <div class="grid grid--3">{classic}</div>
+  </div>
+</section>
+{cta_band(c, T[c.lang]['home']['cta_title'], T[c.lang]['home']['cta_lead'])}"""
+    return layout(c, d["meta_title"], d["meta_desc"], main, has_map=True)
+
+
+def mail_form(c, kind, fields, email, subject, options=None):
+    f = c.t["form"]
+    rows = []
+    for name, label, typ in fields:
+        if typ == "select":
+            opts = "".join(f"<option>{esc(o)}</option>" for o in options)
+            rows.append(f'<label class="field"><span>{label}</span><select name="{name}">{opts}</select></label>')
+        elif typ == "textarea":
+            rows.append(f'<label class="field field--wide"><span>{label}</span><textarea name="{name}" rows="4"></textarea></label>')
+        else:
+            req = " required" if name in ("name", "contact", "phone") else ""
+            rows.append(f'<label class="field"><span>{label}</span><input name="{name}" type="{typ}"{req}></label>')
+    return f"""
+<form class="form reveal" data-mailto="{esc(email)}" data-subject="{esc(subject)}">
+  {''.join(rows)}
+  <div class="form__foot field--wide">
+    <button class="btn btn--yellow btn--lg" type="submit">{f['send']} {icon('arrow')}</button>
+    <p class="form__note">{f['note']}</p>
+  </div>
+</form>"""
+
+
+def page_partners(c):
+    d, f = c.t["partners"], c.t["form"]
+    card_icons = ["brew", "glass", "event", "key"]
+    cards = "".join(
+        f'<article class="card card--big reveal">{icon(card_icons[i], "ic ic--lg")}<h3>{t}</h3><p>{x}</p></article>'
+        for i, (t, x) in enumerate(d["cards"]))
+    why = "".join(
+        f'<li class="reveal">{icon("check", "ic ic--y")}<div><h3>{t}</h3><p>{x}</p></div></li>' for t, x in d["why"])
+    form = mail_form(c, "partners", [
+        ("name", f["name"], "text"), ("company", f["company"], "text"),
+        ("contact", f["contact"], "text"), ("direction", f["direction"], "select"),
+        ("message", f["message"], "textarea")],
+        SITE["email_partners"], d["subject"], [t for t, _ in d["cards"]])
+    main = f"""
+{page_hero(d['eyebrow'], d['title'], d['lead'])}
+<section class="sec s-light">
+  <div class="wrap"><div class="grid grid--2">{cards}</div></div>
+</section>
+<section class="sec s-dark">
+  <div class="wrap split">
+    {sec_head(d['why_eyebrow'], d['why_title'])}
+    <ul class="checks">{why}</ul>
+  </div>
+</section>
+<section class="sec s-gray" id="form">
+  <div class="wrap split">
+    {sec_head(c.t['nav']['partners'], d['form_title'], d['form_lead'])}
+    {form}
+  </div>
+</section>"""
+    return layout(c, d["meta_title"], d["meta_desc"], main)
+
+
+def page_careers(c):
+    d, f = c.t["careers"], c.t["form"]
+    job_icons = ["glass", "bag", "store"]
+    jobs = "".join(f"""
+<article class="job reveal">
+  <span class="job__ic">{icon(job_icons[i], 'ic ic--lg')}</span>
+  <div class="job__txt"><h3>{t}</h3><p>{x}</p></div>
+  <span class="badge">{tag}</span>
+  <a class="btn btn--dark btn--sm" href="#form" data-job="{esc(t)}">{f['send']} {icon('arrow')}</a>
+</article>""" for i, (t, x, tag) in enumerate(d["jobs"]))
+    perk_icons = ["clock", "book", "home", "smile"]
+    perks = "".join(
+        f'<article class="card card--dark reveal">{icon(perk_icons[i], "ic ic--lg ic--y")}<h3>{t}</h3><p>{x}</p></article>'
+        for i, (t, x) in enumerate(d["perks"]))
+    form = mail_form(c, "careers", [
+        ("name", f["name"], "text"), ("phone", f["phone"], "tel"),
+        ("vacancy", f["vacancy"], "select"), ("area", f["area"], "text"),
+        ("about", f["about"], "textarea")],
+        SITE["email_jobs"], d["subject"], [t for t, _, _ in d["jobs"]])
+    main = f"""
+{page_hero(d['eyebrow'], d['title'], d['lead'])}
+<section class="sec s-light">
+  <div class="wrap">
+    {sec_head(d['eyebrow'], d['jobs_title'])}
+    <div class="jobs">{jobs}</div>
+  </div>
+</section>
+<section class="sec s-gray">
+  <div class="wrap">
+    {sec_head(d['eyebrow'], d['perks_title'], d['req'])}
+    <div class="grid grid--4">{perks}</div>
+  </div>
+</section>
+<section class="sec s-light" id="form">
+  <div class="wrap split">
+    {sec_head(d['eyebrow'], d['form_title'], d['form_lead'])}
+    {form}
+  </div>
+</section>"""
+    return layout(c, d["meta_title"], d["meta_desc"], main)
+
+
+def page_faq(c):
+    d = c.t["faq"]
+    items = "".join(f"""
+<details class="qa reveal"{' open' if i == 0 else ''}>
+  <summary><span>{q}</span>{icon('plus', 'ic qa__ic')}</summary>
+  <div class="qa__a"><p>{a}</p></div>
+</details>""" for i, (q, a) in enumerate(d["items"]))
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in d["items"]]}
+    insta = f'<div class="btns reveal"><a class="btn btn--ghost" href="{SITE["instagram"]}" target="_blank" rel="noopener">{icon("insta")} {SITE["instagram_handle"]}</a></div>'
+    main = f"""
+{page_hero(d['eyebrow'], d['title'], d['lead'], insta)}
+<section class="sec s-light">
+  <div class="wrap wrap--narrow"><div class="faq">{items}</div></div>
+</section>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+{cta_band(c, T[c.lang]['home']['cta_title'], T[c.lang]['home']['cta_lead'])}"""
+    return layout(c, d["meta_title"], d["meta_desc"], main)
+
+
+RENDER = {"home": page_home, "delivery": page_delivery, "locations": page_locations,
+          "partners": page_partners, "careers": page_careers, "faq": page_faq}
+
+
+def build():
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    shutil.copytree(ROOT / "assets", DIST / "assets")
+    count = 0
+    for lang in LANGS:
+        for key in PAGES:
+            c = Ctx(lang, key)
+            out = DIST.joinpath(*parts(lang, key), "index.html")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(RENDER[key](c), encoding="utf-8")
+            count += 1
+    urls = "".join(
+        "<url><loc>{}</loc>{}</url>".format(
+            abs_url(l, k),
+            "".join(f'<xhtml:link rel="alternate" hreflang="{a}" href="{abs_url(a, k)}"/>' for a in LANGS))
+        for l in LANGS for k in PAGES)
+    (DIST / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{urls}</urlset>\n', encoding="utf-8")
+    if os.environ.get("BEERHOP_NOINDEX"):
+        # тестова копія (Cloudflare Pages на піддомені): не пускати пошуковики
+        (DIST / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+        (DIST / "_headers").write_text("/*\n  X-Robots-Tag: noindex, nofollow\n", encoding="utf-8")
+    else:
+        (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE['base_url']}/sitemap.xml\n", encoding="utf-8")
+    print(f"dist/: {count} страниц{' (preview)' if PREVIEW else ''}")
+
+
+if __name__ == "__main__":
+    build()
