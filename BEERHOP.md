@@ -51,7 +51,7 @@ python3 src/build.py --preview  # щоб відкривати файлами з 
 
 ## Репозиторій і тестова копія
 
-- GitHub: `painterdanila12/beerhop` (приватний), гілка `main`. Пушити можуть власник і запрошені співавтори (Settings → Collaborators).
+- GitHub: `painterdanila12/beerhop` (приватний), гілка `main`. Пушити можуть власник і співавтори (Settings → Collaborators): `painterkatya26-lgtm` (запрошено 2026-12-22, право write).
 - Тестова копія на час розробки: **https://beerhop.danilapainter.studio** — Cloudflare Pages, проєкт `beerhop`, підключений до репозиторію: кожен push у `main` за 1–2 хв з'являється на сайті.
 - Налаштування Pages: Framework preset — None; Build command — `python3 src/build.py`; Output directory — `dist`; змінні середовища `PYTHON_VERSION=3.12`, `BEERHOP_NOINDEX=1`.
 - `BEERHOP_NOINDEX=1` закриває копію від пошуковиків (`robots.txt` Disallow + заголовок `X-Robots-Tag` через `dist/_headers`). Для справжнього `beerhop.top` цю змінну не ставити.
