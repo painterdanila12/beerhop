@@ -1,0 +1,9 @@
+# Служба користувача beerhop (systemctl --user): без root, лише з його власним rootless Docker.
+[Unit]
+Description=beerhop: забрати новий образ з GHCR і перезапустити
+
+[Service]
+Type=oneshot
+Environment=DOCKER_HOST=unix://%t/docker.sock
+Environment=PATH=%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/beerhop/deploy/update.sh

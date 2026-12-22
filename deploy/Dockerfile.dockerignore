@@ -1,0 +1,7 @@
+# В образ потрібні лише вихідні файли сайту й конфіг nginx
+*
+!src/
+!assets/
+!deploy/nginx.conf
+**/__pycache__
+**/.DS_Store

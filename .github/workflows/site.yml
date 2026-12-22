@@ -1,0 +1,56 @@
+# CI/CD сайту: збирання образу (сайт + nginx) → перевірка → образ у GHCR.
+# Сервер сам забирає новий образ (deploy/update.sh за таймером), тому в GitHub немає ні ключів, ні доступу до сервера.
+name: site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/**
+      - assets/**
+      - deploy/Dockerfile
+      - deploy/Dockerfile.dockerignore
+      - deploy/nginx.conf
+      - .github/workflows/site.yml
+  workflow_dispatch: {}          # кнопка «Run workflow» у вкладці Actions
+
+permissions:
+  contents: read
+  packages: write                # лише щоб покласти образ у ghcr.io цього репозиторію
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Зібрати образ
+        run: docker build -f deploy/Dockerfile -t bh-web .
+
+      - name: Перевірити, що сайт віддається (як на сервері)
+        run: |
+          docker run -d --name bh --read-only --tmpfs /tmp --cap-drop ALL -p 8080:8080 bh-web
+          for i in $(seq 1 20); do curl -fsS -o /dev/null http://127.0.0.1:8080/ && break; sleep 0.5; done
+          for p in / /ru/ /en/ /delivery/ /locations/ /assets/css/site.css /sitemap.xml; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$p")
+            echo "$p → $code"; [ "$code" = 200 ] || { docker logs bh; exit 1; }
+          done
+          curl -sI -H 'Host: beerhop.top' http://127.0.0.1:8080/ | grep -qi '^x-robots-tag' && { echo "beerhop.top не має бути закритий"; exit 1; } || true
+          curl -sI -H 'Host: test.example' http://127.0.0.1:8080/ | grep -qi '^x-robots-tag: noindex'
+
+      - name: Опублікувати образ у GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag bh-web "$IMAGE:latest"
+          docker tag bh-web "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
+          echo "Опубліковано: $IMAGE:${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"

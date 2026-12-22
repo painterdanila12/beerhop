@@ -1,0 +1,11 @@
+# Таймер користувача beerhop: systemctl --user enable --now bh-update.timer
+[Unit]
+Description=beerhop: перевіряти оновлення кожні 2 хвилини
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+RandomizedDelaySec=15s
+
+[Install]
+WantedBy=timers.target

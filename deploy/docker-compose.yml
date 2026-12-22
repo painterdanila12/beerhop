@@ -1,0 +1,48 @@
+# beerhop.top на сервері: nginx зі зібраним сайтом + тунель Cloudflare. Назовні не відкрито жодного порту.
+# Працює в rootless Docker окремого користувача beerhop. Запуск із цієї папки: docker compose up -d --no-build
+name: beerhop
+
+services:
+  web:
+    # Образ збирає GitHub Actions і кладе в GHCR. BH_TAG — відкат на версію (sha коміту) у файлі .env
+    image: ghcr.io/painterdanila12/beerhop:${BH_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    read_only: true                 # файлова система лише для читання; nginx пише тільки в /tmp
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 64
+    networks: [inner]               # лише внутрішня мережа: з контейнера сайту немає виходу в інтернет
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  tunnel:
+    # Тунель Cloudflare: адреса сайту → http://web:8080 (налаштовується в панелі Cloudflare, див. docs/deploy.md)
+    image: cloudflare/cloudflared:latest   # після першого запуску краще закріпити версію
+    command: tunnel --no-autoupdate run
+    restart: unless-stopped
+    depends_on: [web]
+    env_file: [./secrets/tunnel.env] # TUNNEL_TOKEN=...
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    networks: [inner, outer]        # бачить web та інтернет (до Cloudflare)
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  inner:
+    internal: true
+  outer: {}
