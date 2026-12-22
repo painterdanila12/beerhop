@@ -25,7 +25,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "careers": "careers", "faq": "faq"}
-VERSION = "11"
+VERSION = "15"
 
 esc = html.escape
 
@@ -135,7 +135,7 @@ def head(c, title, desc, has_map=False):
 <link rel="icon" href="{c.asset('img/icon.svg')}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;700;800&display=swap">
 {f'<link rel="stylesheet" href="{c.asset("vendor/leaflet/leaflet.css")}">' if has_map else ''}
 <link rel="stylesheet" href="{c.asset('css/site.css')}">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
@@ -301,7 +301,6 @@ def layout(c, title, desc, main, has_map=False):
 <script src="{c.asset('js/site.js')}" defer></script>
 <script src="{c.asset('js/glow.js')}" defer></script>
 <script src="{c.asset('js/who.js')}" defer></script>
-<script src="{c.asset('js/perks.js')}" defer></script>
 {map_scripts(c) if has_map else ''}
 </body>
 </html>
@@ -547,75 +546,85 @@ def fmt_km(m):
     return f"{km:.1f}".rstrip("0").rstrip(".")
 
 
-def perks(c):
-    """«Чому наша доставка»: келих в центре, тезисы по бокам; подробности — по наведению или нажатию (assets/js/perks.js)."""
-    w = c.t["home"]["why"]
-
-    def item(key, title, accent=""):
-        lead = f"<strong>{accent}</strong>" if accent else ""
-        return f"""<li class="reveal"><div class="perk" data-perk>
-        <h3><button class="perk__btn" type="button" aria-expanded="false" aria-controls="perk-{key}"><span>{title}</span><i>{icon('plus')}</i></button></h3>
-        <div class="perk__more" id="perk-{key}"><div><p>{lead}{w[key + '_d']}</p></div></div>
-      </div></li>"""
-    left = item("cold", w["cold_t"]) + item("fast", w["fast_big"], w["fast_t"]) + item("fresh", w["fresh_t"])
-    right = item("free", w["free_t"], w["free_big"]) + item("door", w["door_t"]) + item("area", w["area_t"])
-    return f"""<div class="perks">
-      <ul class="perks__col perks__col--l">{left}</ul>
-      <div class="perks__glass">{beer_glass(c, chips=False)}</div>
-      <ul class="perks__col">{right}</ul>
-    </div>"""
+def why_section(c):
+    """«Чому наша доставка»: фото вывески в круге и список причин; описание открывается при наведении (только CSS)."""
+    h = c.t["home"]
+    w = h["why"]
+    items = "".join(f'<li tabindex="0"><h3>{w[k + "_t"]}</h3><div><p>{w[k + "_d"]}</p></div></li>'
+                    for k in ("cold", "fast", "fresh", "free", "door", "area"))
+    return f"""<section class="sec s-dark why" id="why">
+  <div class="wrap why__in">
+    <div class="why__ph"><img src="{c.asset('img/why-neon.jpg')}" width="1400" height="1400" alt="" loading="lazy" decoding="async"></div>
+    <div class="why__txt">
+      <h2 class="why__h reveal">{h['why_title']}</h2>
+      <div class="reveal"><ul class="hv">{items}</ul></div>
+    </div>
+  </div>
+</section>"""
 
 
 # ---------- страницы ----------
 
+def ladder(title):
+    """Заголовок лесенкой: строки через |, > в начале строки — отступ."""
+    return " ".join(f'<span class="in">{l[1:]}</span>' if l[0] == ">" else f"<span>{l}</span>" for l in title.split("|"))
+
+
+def trio(c):
+    """Две банки и бутылка на первом экране; звёздочки — те же, что у бокала."""
+    img = lambda name, w, h: (f'<img class="trio__{name}" src="{c.asset(f"img/trio-{name}.webp")}" '
+                              f'width="{w}" height="{h}" alt="" fetchpriority="high">')
+    stars = "".join(
+        f'<span class="star" style="left:{x}%;top:{y}%;width:{w}%;--d:{d}s;--s:{s}s"><img src="{c.asset(f"img/star-{n}.webp")}" alt=""></span>'
+        for n, x, y, w, d, s in ((1, 14, 4, 11, 5.2, -1), (2, 74, 8, 7, 4.4, -3), (3, 90, 22, 8, 5.8, -2.2), (4, 1, 30, 5, 4.8, -.4)))
+    return (f'<div class="trio" aria-hidden="true">{img("can-star", 519, 1160)}{img("can-dark", 487, 1160)}'
+            f'{img("bottle", 516, 1500)}{stars}</div>')
+
+
 def page_home(c):
     h = c.t["home"]
     facts = "".join(f'<div class="fact"><strong>{b}</strong><span>{s}</span></div>' for b, s in h["facts"])
-    marquee_items = "".join(f"<span>{w}</span><i>★</i>" for w in h["marquee"])
-    about = "".join(f"<p>{p}</p>" for p in h["about"])
+    marquee_items = "".join(f"<span>{w}</span><i></i>" for w in h["marquee"])
+    about = "".join(f"<p>{p}</p>" for p in h["about"][:2])
     steps = "".join(
-        f'<li class="step reveal"><span class="step__n">{i + 1:02d}</span><h3>{t}</h3><p>{d}</p></li>'
+        f'<li class="reveal"><span class="how__n" aria-hidden="true">{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></li>'
         for i, (t, d) in enumerate(h["steps"]))
     rng = "".join(range_item(RANGE_ART[i], t, d, i == 0) for i, (t, d) in enumerate(h["range"]))
     online_locs = "".join(loc_card(c, l) for l in SITE["locations"] if l["online"])
     main = f"""
-<section class="hero s-dark has-glow">{GLOW_HERO}
-  <div class="wrap hero__in">
-    <div class="hero__txt">
-      <p class="eyebrow reveal">{h['hero_eyebrow']}</p>
-      <h1 class="display display--xl reveal">{h['hero_title']}</h1>
-      <p class="lead reveal">{h['hero_lead']}</p>
+<section class="top s-dark">
+  <div class="wrap top__in">
+    <div class="top__txt">
+      <h1 class="ladder ladder--xl reveal">{ladder(h['hero_title'])}</h1>
+      <p class="top__lead reveal">{h['hero_lead']}</p>
       <div class="btns reveal">
-        <button class="btn btn--yellow btn--lg" type="button" data-order>{h['hero_cta']} {icon('arrow')}</button>
-        <a class="btn btn--ghost btn--lg" href="{c.href('locations')}">{h['hero_cta2']}</a>
+        <button class="btn btn--yellow" type="button" data-order>{h['hero_cta']} {icon('arrow')}</button>
+        <a class="btn btn--ghost" href="{c.href('locations')}">{h['hero_cta2']}</a>
       </div>
     </div>
+    {trio(c)}
   </div>
   <div class="wrap"><div class="facts reveal">{facts}</div></div>
 </section>
 
 <div class="marquee" aria-hidden="true"><div class="marquee__track">{marquee_items * 4}</div></div>
 
-<section class="sec s-light">
-  <div class="wrap split">
-    <div class="reveal"><p class="eyebrow">{h['about_eyebrow']}</p><h2 class="h2">{h['about_title']}</h2></div>
-    <div class="prose reveal">{about}</div>
+<section class="about s-dark">
+  <div class="wrap about__in">
+    <h2 class="ladder reveal">{ladder(h['about_title'])}</h2>
+    <div class="about__img reveal"><img src="{c.asset('img/shop.webp')}" width="924" height="724" alt="" decoding="async"></div>
+    <div class="about__txt reveal">{about}</div>
   </div>
 </section>
 
-<section class="sec s-gray">
-  <div class="wrap">
-    {sec_head(h['how_eyebrow'], h['how_title'])}
-    <ol class="steps">{steps}</ol>
+<section class="sec how s-light">
+  <div class="wrap how__in">
+    <h2 class="ladder reveal">{ladder(h['how_title'])}</h2>
+    <ol class="how__list">{steps}</ol>
   </div>
 </section>
 
-<section class="sec s-dark why" id="why">
-  <div class="wrap">
-    {sec_head(h['why_eyebrow'], h['why_title'], center=True)}
-    {perks(c)}
-  </div>
-</section>
+{why_section(c)}
 
 {who_section(c)}
 
