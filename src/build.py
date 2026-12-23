@@ -25,7 +25,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "27"
+VERSION = "28"
 
 esc = html.escape
 
