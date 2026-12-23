@@ -25,7 +25,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "24"
+VERSION = "25"
 
 esc = html.escape
 
@@ -908,7 +908,10 @@ def page_franchise(c):
 </section>
 <section class="sec s-light">
   <div class="wrap split">
-    {sec_head(d['seo_eyebrow'], d['seo_title'], d['seo_lead'])}
+    <div class="fr-stick">
+      {sec_head(d['seo_eyebrow'], d['seo_title'], d['seo_lead'])}
+      <div class="fr-coin" aria-hidden="true"><canvas data-coin></canvas></div>
+    </div>
     <ul class="fr-why">{seo}</ul>
   </div>
 </section>
@@ -924,7 +927,8 @@ def page_franchise(c):
     {form}
   </div>
 </section>
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>"""
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script src="{c.asset('js/coin.js')}" defer></script>"""
     return layout(c, d["meta_title"], d["meta_desc"], main)
 
 
