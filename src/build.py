@@ -25,7 +25,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "23"
+VERSION = "24"
 
 esc = html.escape
 
@@ -803,7 +803,7 @@ def page_franchise(c):
     brands = "".join(f"<li>{esc(b[c.lang])}</li>" for b in fs["brands"])
     snacks = "".join(f"<li>{esc(b[c.lang])}</li>" for b in fs["snacks"])
     projects = "".join(f'<li class="reveal">{icon("pin")}<span>{esc(p)}</span></li>' for p in d["projects"])
-    seo = "".join(f"<p>{p}</p>" for p in d["seo"])
+    seo = "".join(f'<li class="reveal"><h3>{t}</h3><p>{x}</p></li>' for t, x in d["seo"])
     faq = "".join(f"""
 <details class="qa reveal"{' open' if i == 0 else ''}>
   <summary><span>{q}</span>{icon('plus', 'ic qa__ic')}</summary>
@@ -907,9 +907,9 @@ def page_franchise(c):
   </div>
 </section>
 <section class="sec s-light">
-  <div class="wrap wrap--narrow">
-    {sec_head(d['seo_eyebrow'], d['seo_title'])}
-    <div class="prose reveal">{seo}</div>
+  <div class="wrap split">
+    {sec_head(d['seo_eyebrow'], d['seo_title'], d['seo_lead'])}
+    <ul class="fr-why">{seo}</ul>
   </div>
 </section>
 <section class="sec s-gray">
