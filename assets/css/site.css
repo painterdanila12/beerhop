@@ -233,7 +233,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .marquee i { flex: none; width: 7px; height: 7px; margin: 0 26px; border-radius: 50%; background: var(--y); }
 @keyframes marquee { to { transform: translateX(-50%); } }
 /* бегущая строка дугой (site.js строит SVG поверх .marquee[data-arc]) */
-.marquee.is-arc { padding: 0; border: 0; }
+.marquee.is-arc { padding: 0; border: 0; position: relative; z-index: 1; pointer-events: none; }
 .marquee.is-arc .marquee__track { display: none; }
 .marquee svg { display: block; width: 100%; overflow: hidden; }
 .arc__edge { fill: none; stroke: var(--g-800); }

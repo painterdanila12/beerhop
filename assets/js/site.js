@@ -135,6 +135,21 @@
       svg.appendChild(text);
       box.appendChild(svg);
       box.classList.add('is-arc');
+      // следующий блок заезжает под дугу: до нижнего края ленты у края контента + отступ 32px
+      var next = box.nextElementSibling, wrap = next && next.querySelector('.wrap');
+      box.style.marginBottom = ''; box.style.background = '';
+      if (wrap) {
+        var cs = getComputedStyle(wrap);
+        var edge = wrap.getBoundingClientRect().left - box.getBoundingClientRect().left + parseFloat(cs.paddingLeft);
+        var dx = Math.min(W / 2 - edge, R * 0.999);
+        var low = cy - Math.sqrt(R * R - dx * dx) + band / 2 / Math.cos(Math.asin(dx / R));
+        var lift = H - low - 32 + parseFloat(getComputedStyle(next).paddingTop);
+        if (lift > 0) {
+          box.style.marginBottom = -Math.round(lift) + 'px';
+          // чёрный фон только там, где под строкой нет следующего блока
+          box.style.background = 'linear-gradient(var(--black), var(--black)) top / 100% ' + Math.round(H - lift) + 'px no-repeat';
+        }
+      }
       function addSet() {
         words.forEach(function (w) {
           var t = el('tspan', { dx: gap }); t.textContent = w; tp.appendChild(t);
