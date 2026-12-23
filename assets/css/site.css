@@ -919,3 +919,24 @@ html.age-pending body { overflow: hidden; }
   .fr-season span { font-size: 13px; }
   .fr-bar span { padding: 0 18px; }
 }
+
+/* «Партнерство», «Мережа, яка вже працює»: фото банок на всю ширину, заголовок на помаранчевому ліворуч, тези нижче */
+.p-net { padding-top: 0; }
+.p-net__hero { position: relative; display: flex; align-items: center; min-height: 380px; aspect-ratio: 3 / 1; overflow: hidden; margin-bottom: clamp(48px, 6vw, 80px); }
+.p-net__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.p-net__hero::after { content: ""; position: absolute; inset: auto 0 0; height: 32%; background: linear-gradient(transparent, var(--black)); pointer-events: none; }
+.p-net__hero .wrap { position: relative; z-index: 1; padding-bottom: 6%; }
+.p-net__hero .sec-head { max-width: min(36vw, 440px); color: var(--ink); }
+.p-net__hero .eyebrow { color: var(--ink); opacity: .7; }
+.p-net__list { grid-template-columns: 1fr 1fr; column-gap: clamp(32px, 6vw, 96px); }
+.p-net__list li:nth-child(2) { padding-top: 0; }
+@media (max-width: 860px) {
+  .p-net__hero { display: block; min-height: 0; aspect-ratio: auto; overflow: visible; margin-bottom: 40px; }
+  .p-net__img { position: relative; height: auto; aspect-ratio: 16 / 9; }
+  .p-net__hero::after { inset: 0 0 auto; height: calc(100vw * 9 / 16); background: linear-gradient(transparent 70%, var(--black)); }
+  .p-net__hero .wrap { padding-top: 28px; padding-bottom: 0; }
+  .p-net__hero .sec-head { max-width: none; color: inherit; }
+  .p-net__hero .eyebrow { color: var(--y); opacity: 1; }
+  .p-net__list { grid-template-columns: 1fr; }
+  .p-net__list li:nth-child(2) { padding-top: 26px; }
+}

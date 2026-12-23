@@ -25,7 +25,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "34"
+VERSION = "35"
 
 esc = html.escape
 
@@ -758,11 +758,12 @@ def page_partners(c):
 <section class="sec s-light">
   <div class="wrap"><div class="grid grid--2">{cards}</div></div>
 </section>
-<section class="sec s-dark">
-  <div class="wrap split">
-    {sec_head(d['why_eyebrow'], d['why_title'])}
-    <ul class="checks">{why}</ul>
+<section class="sec s-dark p-net">
+  <div class="p-net__hero">
+    <img class="p-net__img" src="{c.asset("img/partners-net.jpg")}" width="1728" height="576" alt="" loading="lazy" decoding="async">
+    <div class="wrap">{sec_head(d['why_eyebrow'], d['why_title'])}</div>
   </div>
+  <div class="wrap"><ul class="checks p-net__list">{why}</ul></div>
 </section>
 <section class="sec s-gray" id="form">
   <div class="wrap split">
