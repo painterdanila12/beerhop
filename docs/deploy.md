@@ -97,6 +97,7 @@ systemctl --user list-timers        # bh-update.timer у списку
 ## Щоденне
 
 - **Оновлення**: нічого робити не треба. Push у `main`, що змінює `src/`, `assets/` або `deploy/nginx.conf` → **Actions** (зелена галочка) → за ≤ 2 хв нова версія на сервері.
+- **Кеш Cloudflare**: файли `assets/…?v=N` Cloudflare кешує на 30 днів. Не відкривати `?v=N` нової версії, поки сама сторінка не почала посилатися на неї (тобто поки сервер не оновився): інакше під новим номером закешується старий файл. Якщо таке сталося — підняти `VERSION` у `build.py` ще раз.
 - **Логи**: `cd ~/beerhop/deploy && docker compose logs -f web`
 - **Відкат**: у `deploy/.env` рядок `BH_TAG=<sha коміту>` (список — у Packages на GitHub), потім `./update.sh`. Повернутися на свіжу версію — прибрати рядок.
 - **Зміни в `deploy/docker-compose.yml` чи `update.sh`** сервер сам не забирає (поруч секрети). Після такої зміни знову `rsync` з Mac (як вище), потім `docker compose up -d --no-build`.
