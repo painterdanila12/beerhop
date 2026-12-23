@@ -181,3 +181,44 @@
     }
   });
 })();
+
+// «Спрага?»: тёмный блок поднимается куполом (плоский верх, скругленные плечи, косые бока)
+// и по мере прокрутки раскрывается на всю ширину. Без JS и при «уменьшении движения» — дуга из CSS.
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!(window.CSS && CSS.supports('clip-path', 'path("M0 0")'))) return;
+  var boxes = [].slice.call(document.querySelectorAll('.cta'));
+  if (!boxes.length) return;
+  var queued = false;
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function shape(W, H, p) {
+    if (p >= 1) return 'none';
+    var x = lerp(W * 0.27, 0, p);                       // где начинается плоский верх
+    var s = Math.min(H, lerp(Math.max(W * 0.42, 260), 0, p)); // высота косых боков
+    var len = Math.sqrt(x * x + s * s);
+    var r = Math.min(lerp(Math.min(W * 0.16, 240), 0, p), len * 0.6, (W - 2 * x) / 2);
+    var ux = len ? x / len : 0, uy = len ? s / len : 0;  // единичный вектор вдоль бока к углу
+    var ax = x - ux * r, ay = uy * r;                    // точка входа в скругление
+    var n = function (v) { return Math.round(v * 10) / 10; };
+    return 'path("M0 ' + n(H) + ' L0 ' + n(s) + ' L' + n(ax) + ' ' + n(ay) +
+      ' Q' + n(x) + ' 0 ' + n(x + r) + ' 0 L' + n(W - x - r) + ' 0' +
+      ' Q' + n(W - x) + ' 0 ' + n(W - ax) + ' ' + n(ay) +
+      ' L' + W + ' ' + n(s) + ' L' + W + ' ' + n(H) + ' Z")';
+  }
+  function update() {
+    queued = false;
+    var vh = window.innerHeight;
+    boxes.forEach(function (b) {
+      var r = b.getBoundingClientRect();
+      if (r.top > vh + 50 || r.bottom < -50) return;
+      var t = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.9)));
+      var p = t * t * (3 - 2 * t);                       // плавный старт и финиш
+      b.style.clipPath = shape(b.offsetWidth, b.offsetHeight, p);
+    });
+  }
+  function ask() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask);
+  update();
+})();
