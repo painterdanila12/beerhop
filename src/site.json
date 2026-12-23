@@ -5,6 +5,50 @@
   "instagram_handle": "@beerhop.ua",
   "email_partners": "partners@beerhop.top",
   "email_jobs": "jobs@beerhop.top",
+  "email_franchise": "franchise@beerhop.top",
+  "franchise": {
+    "_note": "Сторінка «Франшиза»: бонусний бот і партнери (назви трьома мовами).",
+    "bot_url": "https://t.me/beerhopbonusbot",
+    "brands": [
+      {
+        "uk": "Бердичівське",
+        "ru": "Бердичевское",
+        "en": "Berdychivske"
+      },
+      {
+        "uk": "Kyiv Local Brewery",
+        "ru": "Kyiv Local Brewery",
+        "en": "Kyiv Local Brewery"
+      },
+      {
+        "uk": "Уманьпиво",
+        "ru": "Уманьпиво",
+        "en": "Umanpyvo"
+      },
+      {
+        "uk": "Volta",
+        "ru": "Volta",
+        "en": "Volta"
+      },
+      {
+        "uk": "Coca-Cola",
+        "ru": "Coca-Cola",
+        "en": "Coca-Cola"
+      }
+    ],
+    "snacks": [
+      {
+        "uk": "Flint",
+        "ru": "Flint",
+        "en": "Flint"
+      },
+      {
+        "uk": "Lay’s",
+        "ru": "Lay’s",
+        "en": "Lay’s"
+      }
+    ]
+  },
   "phone": "",
   "locations": [
     {

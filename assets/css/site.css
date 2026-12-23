@@ -766,3 +766,97 @@ html.age-pending body { overflow: hidden; }
 @media (max-width: 720px) {
   .top .fact { display: grid; grid-template-columns: 11em 1fr; align-items: center; gap: 12px; padding-block: 13px; }
 }
+
+/* ---------- франшиза ---------- */
+/* семь пунктов в шапке: до 1240 px чуть плотнее, чтобы влезли в строку */
+@media (min-width: 1081px) and (max-width: 1240px) {
+  .nav__in { gap: 16px; }
+  .nav__links { gap: 0; }
+  .nav__links a { padding: 8px 9px; font-size: 14px; }
+}
+
+.fr-pass { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.fr-pass .sec-head { margin-bottom: 28px; }
+.fr-pass__ph { margin: 0; }
+.fr-pass__ph img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r-lg); }
+
+.fr-link { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px; font-weight: 600; font-size: 15px; }
+.fr-link .ic { width: 16px; height: 16px; }
+.fr-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* фото магазинов: лента во всю ширину, листается вбок */
+.fr-gal { overflow: hidden; }
+.fr-gal__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.fr-gal__hint { display: inline-flex; align-items: center; gap: 8px; margin-bottom: clamp(40px, 5vw, 64px); color: var(--g-400); font-size: 15px; white-space: nowrap; }
+.fr-gal__hint .ic { width: 18px; height: 18px; }
+.fr-gal__row {
+  --side: max(var(--pad), calc((100vw - var(--wrap)) / 2));
+  display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--side); padding: 0 var(--side) 18px;
+  scrollbar-width: thin; scrollbar-color: var(--g-700) transparent;
+}
+.fr-gal__row li { flex: none; scroll-snap-align: start; }
+.fr-gal__row img { height: clamp(300px, 36vw, 500px); width: auto; max-width: none; border-radius: var(--r); background: var(--g-850); }
+
+.fr-sub { font: 700 clamp(20px, 1.8vw, 24px)/1.2 var(--f-display); letter-spacing: -.03em; margin-bottom: 20px; }
+.fr-sub--gap { margin-top: clamp(56px, 7vw, 96px); }
+.fr-sub--sm { font-size: 17px; margin-top: 32px; color: var(--g-500); font-family: var(--f-text); letter-spacing: 0; }
+
+.fr-price { background: var(--y); color: var(--ink); border-radius: var(--r-lg); padding: clamp(28px, 3.4vw, 44px); display: grid; gap: 6px; }
+.fr-price__label { font-weight: 600; }
+.fr-price__old { color: rgba(20, 19, 14, .62); font-size: 15px; }
+.fr-price__old s { text-decoration-thickness: 2px; }
+.fr-price__sum { font: 700 clamp(44px, 5.4vw, 80px)/1 var(--f-display); letter-spacing: -.05em; margin: 8px 0 14px; white-space: nowrap; }
+.fr-price__note { font-weight: 500; max-width: 26em; }
+
+/* 60 / 40 */
+.fr-bar { display: flex; height: clamp(64px, 7vw, 88px); border-radius: 99px; overflow: hidden; font: 700 clamp(20px, 2.4vw, 32px)/1 var(--f-display); letter-spacing: -.03em; }
+.fr-bar span { display: flex; align-items: center; padding: 0 clamp(20px, 3vw, 36px); }
+.fr-bar__co { background: var(--g-800); color: var(--white); }
+.fr-bar__own { background: var(--y); color: var(--ink); justify-content: flex-end; }
+.fr-shares { display: grid; grid-template-columns: 3fr 2fr; gap: 24px clamp(32px, 5vw, 72px); margin-top: 32px; }
+.fr-shares p { color: var(--g-400); max-width: 34em; }
+.fr-shares > div:last-child { text-align: right; justify-self: end; }
+.fr-shares .fr-shares__k { color: var(--white); font-weight: 600; margin-bottom: 8px; }
+.fr-shares .fr-shares__k--y { color: var(--y); }
+.fr-rep { grid-template-columns: repeat(3, 1fr); gap: 0 32px; }
+.fr-rep li, .fr-rep li:first-child { padding: 26px 0 0; border-bottom: 0; border-top: 1px solid var(--g-800); }
+
+/* сезонность: столбики относительно лучшего сезона, пунктир — среднее */
+.fr-avg { display: grid; gap: 4px; }
+.fr-avg strong { font: 700 clamp(48px, 5.5vw, 76px)/1 var(--f-display); letter-spacing: -.05em; }
+.fr-avg span { color: var(--g-500); }
+.fr-season { --h: clamp(220px, 26vw, 340px); position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: end; }
+.fr-season::before { content: attr(data-mark); position: absolute; left: 0; right: 0; bottom: calc(40px + var(--h) * var(--avg)); z-index: 1; border-bottom: 1.5px dashed var(--ink); font-size: 13px; font-weight: 600; line-height: 2; padding-left: 4px; pointer-events: none; }
+.fr-season li { display: grid; gap: 10px; justify-items: center; }
+.fr-season b { font: 700 clamp(15px, 1.5vw, 19px)/1 var(--f-display); letter-spacing: -.03em; white-space: nowrap; }
+.fr-season i { display: block; width: 100%; height: calc(var(--h) * var(--v)); border-radius: 16px 16px 6px 6px; background: var(--g-200); }
+.fr-season .is-top i { background: var(--y); }
+.fr-season span { height: 30px; font-weight: 600; font-size: 15px; color: var(--g-700); }
+
+.fr-partners { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px clamp(32px, 5vw, 72px); align-items: start; }
+.fr-excl { padding: 40px 36px; min-height: 260px; }
+.fr-excl h3 { font-family: var(--f-display); font-size: clamp(28px, 3vw, 40px); letter-spacing: -.04em; color: var(--y); margin-top: auto; }
+.fr-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+.fr-pills li { padding: 12px 20px; border-radius: 99px; background: var(--paper); font-weight: 600; font-size: 16px; }
+
+.fr-proj li { display: flex; align-items: center; gap: 16px; padding: 26px 0; border-bottom: 1px solid var(--g-800); font: 500 clamp(20px, 2.2vw, 28px)/1.25 var(--f-display); letter-spacing: -.03em; }
+.fr-proj li:first-child { padding-top: 0; }
+.fr-proj .ic { color: var(--y); width: 28px; height: 28px; }
+
+@media (max-width: 1080px) {
+  .fr-rep { grid-template-columns: 1fr; }
+  .fr-partners { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .fr-pass { grid-template-columns: 1fr; }
+  .fr-gal__hint { display: none; }
+  .fr-shares { grid-template-columns: 1fr; }
+  .fr-shares > div:last-child { text-align: left; justify-self: start; }
+}
+@media (max-width: 720px) {
+  .steps { grid-template-columns: 1fr 1fr; }
+  .fr-season { gap: 8px; }
+  .fr-season span { font-size: 13px; }
+  .fr-bar span { padding: 0 18px; }
+}

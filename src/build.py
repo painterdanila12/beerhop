@@ -22,10 +22,10 @@ SITE = json.loads((ROOT / "src" / "site.json").read_text(encoding="utf-8"))
 DIST = ROOT / "dist"
 PREVIEW = "--preview" in sys.argv
 LANGS = ["uk", "ru", "en"]
-PAGES = ["home", "delivery", "locations", "partners", "careers", "faq"]
+PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
-        "partners": "partners", "careers": "careers", "faq": "faq"}
-VERSION = "19"
+        "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
+VERSION = "20"
 
 esc = html.escape
 
@@ -767,6 +767,167 @@ def page_partners(c):
     return layout(c, d["meta_title"], d["meta_desc"], main)
 
 
+# «Франшиза»: фото магазинов assets/img/fr-*.webp (файл, ширина, высота); подписи — content.py, franchise.gallery.
+FR_PHOTOS = [("evening", 1200, 968), ("taps", 1200, 800), ("inside", 1200, 900), ("neon", 1200, 800), ("facade", 1200, 1292),
+             ("snacks", 1200, 800), ("fridges", 1200, 800), ("entrance", 1200, 1600), ("barrels", 1200, 1600), ("kiosk", 892, 956)]
+
+
+def page_franchise(c):
+    d, f, fs = c.t["franchise"], c.t["form"], SITE["franchise"]
+    facts = "".join(f'<div class="fact"><strong>{b}</strong><span>{s}</span></div>' for b, s in d["facts"])
+    hero_extra = (f'<div class="btns reveal"><a class="btn btn--yellow" href="#form">{d["cta"]} {icon("arrow")}</a>'
+                  f'<a class="btn btn--ghost" href="#price">{d["cta2"]}</a></div>'
+                  f'<div class="facts facts--4 reveal">{facts}</div>')
+    fmt = "".join(f"<p>{p}</p>" for p in d["format"])
+    val_icons = ["spark", "brew", "smile", "check"]
+    vals = ""
+    for i, (t, x) in enumerate(d["values"]):
+        more = (f'<a class="fr-link" href="{esc(fs["bot_url"])}" target="_blank" rel="noopener">{d["bot"]} {icon("ext")}</a>'
+                if i == 2 else "")
+        vals += f'<article class="card reveal">{icon(val_icons[i], "ic ic--lg")}<h3>{t}</h3><p>{x}</p>{more}</article>'
+    gallery = "".join(
+        f'<li><img src="{c.asset(f"img/fr-{name}.webp")}" width="{w}" height="{h}" alt="{esc(alt)}" loading="lazy" decoding="async"></li>'
+        for (name, w, h), alt in zip(FR_PHOTOS, d["gallery"]))
+    steps = "".join(f'<li class="step reveal"><span class="step__n">{i + 1}</span><h3>{t}</h3></li>'
+                    for i, t in enumerate(d["steps"]))
+    spend = "".join(f'<li class="reveal"><span class="how__n" aria-hidden="true">{i + 1}</span><div><h3>{t}</h3><p>{x}</p></div></li>'
+                    for i, (t, x) in enumerate(d["spend"]))
+    (cp, ct, cx), (op, ot, ox) = d["company"], d["owner"]
+    report = "".join(f'<li class="reveal">{icon("check", "ic ic--y")}<div><h3>{t}</h3><p>{x}</p></div></li>' for t, x in d["report"])
+    money = lambda v: f"{v:,}".replace(",", "," if c.lang == "en" else "\u00a0")  # $1,000 / $1 000
+    top = max(v for _, v in d["seasons"])
+    avg = 800
+    bars = "".join(
+        f'<li style="--v:{v / top:.3f}"{" class=is-top" if v == top else ""}><b>${money(v)}</b><i></i><span>{t}</span></li>'
+        for t, v in d["seasons"])
+    brands = "".join(f"<li>{esc(b[c.lang])}</li>" for b in fs["brands"])
+    snacks = "".join(f"<li>{esc(b[c.lang])}</li>" for b in fs["snacks"])
+    projects = "".join(f'<li class="reveal">{icon("pin")}<span>{esc(p)}</span></li>' for p in d["projects"])
+    seo = "".join(f"<p>{p}</p>" for p in d["seo"])
+    faq = "".join(f"""
+<details class="qa reveal"{' open' if i == 0 else ''}>
+  <summary><span>{q}</span>{icon('plus', 'ic qa__ic')}</summary>
+  <div class="qa__a"><p>{a}</p></div>
+</details>""" for i, (q, a) in enumerate(d["faq"]))
+    form = mail_form(c, "franchise", [
+        ("name", f["name"], "text"), ("phone", f["phone"], "tel"),
+        ("message", d["comment"], "textarea")],
+        SITE["email_franchise"], d["subject"])
+    ld = [
+        {"@context": "https://schema.org", "@type": "Service", "name": d["meta_title"], "serviceType": "Franchise",
+         "provider": {"@type": "Organization", "name": "beerhop", "url": SITE["base_url"]},
+         "areaServed": {"@type": "AdministrativeArea", "name": "Kyiv Oblast"}, "description": d["meta_desc"],
+         "offers": {"@type": "Offer", "price": "40000", "priceCurrency": "USD", "url": abs_url(c.lang, "franchise") + "#price"}},
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in d["faq"]]},
+    ]
+    main = f"""
+{page_hero(d['eyebrow'], d['title'], d['lead'], hero_extra)}
+<section class="sec s-light">
+  <div class="wrap fr-pass">
+    <div>
+      {sec_head(d['format_eyebrow'], d['format_title'])}
+      <div class="prose reveal">{fmt}</div>
+    </div>
+    <figure class="fr-pass__ph reveal"><img src="{c.asset('img/fr-team.webp')}" width="1200" height="800" alt="{esc(d['team_alt'])}" loading="lazy" decoding="async"></figure>
+  </div>
+</section>
+<section class="sec s-gray">
+  <div class="wrap">
+    {sec_head(d['about_eyebrow'], d['about_title'], d['about_lead'])}
+    <div class="grid grid--4">{vals}</div>
+  </div>
+</section>
+<section class="sec s-dark fr-gal">
+  <div class="wrap fr-gal__head">{sec_head(d['gallery_eyebrow'], d['gallery_title'])}<p class="fr-gal__hint" aria-hidden="true">{d['gallery_hint']} {icon('arrow')}</p></div>
+  <ul class="fr-gal__row reveal" tabindex="0" aria-label="{esc(d['gallery_title'])}">{gallery}</ul>
+</section>
+<section class="sec s-gray">
+  <div class="wrap">
+    {sec_head(d['steps_eyebrow'], d['steps_title'])}
+    <ol class="steps">{steps}</ol>
+  </div>
+</section>
+<section class="sec s-light" id="price">
+  <div class="wrap split">
+    <div>
+      {sec_head(d['price_eyebrow'], d['price_title'])}
+      <div class="fr-price reveal">
+        <p class="fr-price__label">{d['price_label']}</p>
+        <p class="fr-price__old">{d['price_old_label']} <s>{d['price_old']}</s></p>
+        <p class="fr-price__sum">{d['price']}</p>
+        <p class="fr-price__note">{d['price_note']}</p>
+      </div>
+    </div>
+    <div>
+      <h3 class="fr-sub reveal">{d['spend_title']}</h3>
+      <ol class="how__list">{spend}</ol>
+    </div>
+  </div>
+</section>
+<section class="sec s-dark">
+  <div class="wrap">
+    {sec_head(d['split_eyebrow'], d['split_title'])}
+    <div class="fr-bar reveal" role="img" aria-label="{cp} — {ct}, {op} — {ot}">
+      <span class="fr-bar__co" style="flex:{cp[:-1]}">{cp}</span><span class="fr-bar__own" style="flex:{op[:-1]}">{op}</span>
+    </div>
+    <div class="fr-shares">
+      <div class="reveal"><p class="fr-shares__k">{cp} · {ct}</p><p>{cx}</p></div>
+      <div class="reveal"><p class="fr-shares__k fr-shares__k--y">{op} · {ot}</p><p>{ox}</p></div>
+    </div>
+    <h3 class="fr-sub fr-sub--gap reveal">{d['report_title']}</h3>
+    <ul class="checks fr-rep">{report}</ul>
+  </div>
+</section>
+<section class="sec s-light">
+  <div class="wrap split">
+    <div>
+      {sec_head(d['season_eyebrow'], d['season_title'], d['season_lead'])}
+      <p class="fr-avg reveal"><strong>${avg}</strong><span>{d['season_avg']}</span></p>
+    </div>
+    <ul class="fr-season reveal" style="--avg:{avg / top:.3f}" data-mark="{d['season_mark']}">{bars}</ul>
+  </div>
+</section>
+<section class="sec s-gray">
+  <div class="wrap">
+    {sec_head(d['partners_eyebrow'], d['partners_title'])}
+    <div class="fr-partners">
+      <article class="card card--dark fr-excl reveal"><span class="badge badge--y">{d['exclusive_tag']}</span><h3>{d['exclusive'][0]}</h3><p>{d['exclusive'][1]}</p></article>
+      <div class="reveal">
+        <h3 class="fr-sub">{d['brands_title']}</h3><ul class="fr-pills">{brands}</ul>
+        <h3 class="fr-sub fr-sub--sm">{d['snacks_title']}</h3><ul class="fr-pills">{snacks}</ul>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec s-dark">
+  <div class="wrap split">
+    {sec_head(d['projects_eyebrow'], d['projects_title'], d['projects_lead'])}
+    <ul class="fr-proj">{projects}</ul>
+  </div>
+</section>
+<section class="sec s-light">
+  <div class="wrap wrap--narrow">
+    {sec_head(d['seo_eyebrow'], d['seo_title'])}
+    <div class="prose reveal">{seo}</div>
+  </div>
+</section>
+<section class="sec s-gray">
+  <div class="wrap wrap--narrow">
+    {sec_head(d['faq_eyebrow'], d['faq_title'])}
+    <div class="faq">{faq}</div>
+  </div>
+</section>
+<section class="sec s-light" id="form">
+  <div class="wrap split">
+    {sec_head(d['form_eyebrow'], d['form_title'], d['form_lead'])}
+    {form}
+  </div>
+</section>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>"""
+    return layout(c, d["meta_title"], d["meta_desc"], main)
+
+
 def page_careers(c):
     d, f = c.t["careers"], c.t["form"]
     job_icons = ["glass", "bag", "store"]
@@ -830,7 +991,7 @@ def page_faq(c):
 
 
 RENDER = {"home": page_home, "delivery": page_delivery, "locations": page_locations,
-          "partners": page_partners, "careers": page_careers, "faq": page_faq}
+          "partners": page_partners, "franchise": page_franchise, "careers": page_careers, "faq": page_faq}
 
 
 def build():
