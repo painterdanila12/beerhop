@@ -376,6 +376,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .neon:active .neon__a, .neon:active .neon__b { opacity: 0 !important; }
 @media (hover: hover) { .neon:hover .neon__y { opacity: 1; } .neon:hover .neon__a, .neon:hover .neon__b { opacity: 0 !important; } }
 .neon:active .neon__y { inset: -10px; }
+.neon .ic { transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); }
+@media (hover: hover) { .neon:hover .ic { transform: rotate(-180deg); } }
 
 /* ---------- подвал ---------- */
 .foot { background: var(--black); color: var(--white); padding: clamp(24px, 3vw, 40px) 0; }
