@@ -197,7 +197,7 @@
     var x = lerp(W * 0.27, 0, p);                       // где начинается плоский верх
     var s = Math.min(H, lerp(Math.max(W * 0.42, 260), 0, p)); // высота косых боков
     var len = Math.sqrt(x * x + s * s);
-    var r = Math.min(lerp(Math.min(W * 0.16, 240), 0, p), len * 0.6, (W - 2 * x) / 2);
+    var r = Math.min(lerp(Math.min(W * 0.3, 480), 0, p), len * 0.85, (W - 2 * x) / 2);
     var ux = len ? x / len : 0, uy = len ? s / len : 0;  // единичный вектор вдоль бока к углу
     var ax = x - ux * r, ay = uy * r;                    // точка входа в скругление
     var n = function (v) { return Math.round(v * 10) / 10; };
