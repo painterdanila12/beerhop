@@ -775,6 +775,11 @@ html.age-pending body { overflow: hidden; }
   .nav__links a { padding: 8px 9px; font-size: 14px; }
 }
 
+/* в колонке под заголовком есть блок: липнет вся колонка, а не только заголовок (иначе блок наезжает на него) */
+.fr-stick { position: sticky; top: calc(var(--nav-h) + 40px); }
+.split .fr-stick .sec-head { position: static; }
+@media (max-width: 720px) { .fr-stick { position: static; } }
+
 .fr-pass { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
 .fr-pass .sec-head { margin-bottom: 28px; }
 .fr-pass__ph { margin: 0; }

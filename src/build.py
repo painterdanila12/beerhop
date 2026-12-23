@@ -25,7 +25,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "20"
+VERSION = "21"
 
 esc = html.escape
 
@@ -850,7 +850,7 @@ def page_franchise(c):
 </section>
 <section class="sec s-light" id="price">
   <div class="wrap split">
-    <div>
+    <div class="fr-stick">
       {sec_head(d['price_eyebrow'], d['price_title'])}
       <div class="fr-price reveal">
         <p class="fr-price__label">{d['price_label']}</p>
@@ -881,7 +881,7 @@ def page_franchise(c):
 </section>
 <section class="sec s-light">
   <div class="wrap split">
-    <div>
+    <div class="fr-stick">
       {sec_head(d['season_eyebrow'], d['season_title'], d['season_lead'])}
       <p class="fr-avg reveal"><strong>${avg}</strong><span>{d['season_avg']}</span></p>
     </div>
