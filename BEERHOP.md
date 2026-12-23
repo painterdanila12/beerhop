@@ -54,7 +54,8 @@ python3 src/build.py --preview  # щоб відкривати файлами з 
 
 - GitHub: `painterdanila12/beerhop` (приватний), гілка `main`. Пушити можуть власник і співавтори (Settings → Collaborators): `painterkatya26-lgtm` (запрошено 2026-12-22, право write).
 - Сервер netcup (62.83.166.89), проміжна адреса до переїзду на `beerhop.top`: **https://beer.danilapainter.studio** (тунель `beerhop`, закрита від пошуковиків).
-- Тестова копія на час розробки: **https://beerhop.danilapainter.studio** — Cloudflare Pages, проєкт `beerhop`, підключений до репозиторію: кожен push у `main` за 1–2 хв з'являється на сайті.
+- **Де дивитися зміни — лише https://beer.danilapainter.studio** (сервер netcup; push у `main` → Actions → за ≤ 2 хв на сайті). Рішення користувача 2026-12-23: усе одразу туди.
+- Стара тестова копія (більше не вказувати): https://beerhop.danilapainter.studio — Cloudflare Pages, проєкт `beerhop`, підключений до репозиторію: кожен push у `main` за 1–2 хв з'являється на сайті.
 - Налаштування Pages: Framework preset — None; Build command — `python3 src/build.py`; Output directory — `dist`; змінні середовища `PYTHON_VERSION=3.12`, `BEERHOP_NOINDEX=1`.
 - `BEERHOP_NOINDEX=1` закриває копію від пошуковиків (`robots.txt` Disallow + заголовок `X-Robots-Tag` через `dist/_headers`). Для справжнього `beerhop.top` цю змінну не ставити.
 - Посилання в `sitemap.xml`, `og:image` і canonical ведуть на `beerhop.top` (`base_url` у `site.json`) — для тестової копії це нормально.
