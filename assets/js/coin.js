@@ -84,8 +84,12 @@
     ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,240,180,.7)'; ctx.stroke();
 
     // внутренний ободок
-    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(150,95,0,.45)'; ctx.beginPath(); ctx.arc(0, 0, 84, 0, 7); ctx.stroke();
-    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,248,210,.55)'; ctx.beginPath(); ctx.arc(-1.5, -1.5, 81, 0, 7); ctx.stroke();
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(150,95,0,.45)'; ctx.beginPath(); ctx.arc(0, 0, 76, 0, 7); ctx.stroke();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,248,210,.55)'; ctx.beginPath(); ctx.arc(-1.2, -1.2, 73.5, 0, 7); ctx.stroke();
+
+    // надпись по ободу, гравировкой: тёмные буквы и светлый край снизу-справа
+    rimText(1.2, 1.2, 'rgba(255,246,200,.7)');
+    rimText(0, 0, 'rgba(110,64,0,.78)');
 
     // выпуклый знак
     ctx.font = '800 112px Unbounded, "Arial Black", sans-serif';
@@ -95,6 +99,34 @@
     var tg = ctx.createLinearGradient(0, -60, 0, 60);
     tg.addColorStop(0, '#ffd84a'); tg.addColorStop(1, '#d99a00');
     ctx.fillStyle = tg; ctx.fillText('$', 0, 6);
+  }
+
+  // надпись по кругу: буквы с равным шагом по всей окружности, читается по часовой стрелке
+  var RIM = 'beerhop — обирай якісне  •  beerhop — обирай якісне  •  ';
+  var RIM_R = 88, rimW = null;
+  function rimText(ox, oy, color) {
+    ctx.font = '700 12.5px Unbounded, "Arial Black", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (!rimW) {
+      var w = [], sum = 0;
+      for (var i = 0; i < RIM.length; i++) { w.push(ctx.measureText(RIM[i]).width); sum += w[i]; }
+      rimW = { w: w, k: (Math.PI * 2 * RIM_R) / sum }; // растянуть строку ровно на окружность
+    }
+    ctx.fillStyle = color;
+    var a = -Math.PI / 2 - (rimW.w[0] * rimW.k / RIM_R) / 2; // первая буква — сверху
+    for (var j = 0; j < RIM.length; j++) {
+      var step = rimW.w[j] * rimW.k / RIM_R;
+      var m = a + step / 2;
+      if (RIM[j] !== ' ') {
+        ctx.save(); ctx.translate(ox + Math.cos(m) * RIM_R, oy + Math.sin(m) * RIM_R); ctx.rotate(m + Math.PI / 2);
+        ctx.fillText(RIM[j], 0, 0); ctx.restore();
+      }
+      a += step;
+    }
+  }
+  // шрифт с кириллицей мог ещё не загрузиться: после загрузки пересчитать ширины букв
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('700 12.5px Unbounded', 'обирай якісне beerhop').then(function () { rimW = null; if (still) draw(0); });
   }
 
   function frame(t) {

@@ -861,9 +861,9 @@ html.age-pending body { overflow: hidden; }
 .fr-why p { margin-top: 14px; max-width: 36em; font-size: 17px; line-height: 1.7; color: var(--g-700); text-wrap: pretty; }
 
 /* монета (assets/js/coin.js): фон под заголовком, клики проходят насквозь; холст с запасом на тень и «магнит» */
-.fr-coin { width: clamp(300px, 30vw, 440px); aspect-ratio: 1; margin: -8px 0 -64px -56px; pointer-events: none; }
+.fr-coin { width: clamp(375px, 37.5vw, 550px); max-width: calc(100% + 56px); aspect-ratio: 1; margin: -8px 0 -64px -56px; transform: translateY(-18%); pointer-events: none; } /* -18% холста ≈ -30% висоти монети */
 .fr-coin canvas { display: block; width: 100%; height: 100%; }
-@media (max-width: 720px) { .fr-coin { width: 220px; margin: 0 0 -24px auto; } }
+@media (max-width: 720px) { .fr-coin { width: 275px; max-width: 100%; margin: 0 0 -24px auto; transform: none; } }
 
 .fr-proj li { display: flex; align-items: center; gap: 16px; padding: 26px 0; border-bottom: 1px solid var(--g-800); font: 500 clamp(20px, 2.2vw, 28px)/1.25 var(--f-display); letter-spacing: -.03em; }
 .fr-proj li:first-child { padding-top: 0; }
