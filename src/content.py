@@ -827,7 +827,7 @@ UK["franchise"] = {
     ],
     "split_eyebrow": "Розподіл прибутку",
     "split_title": "Прибуток ділимо <em>60 на 40</em>",
-    "company": ("60%", "Залишається в компанії", "Постійна якісна робота магазину потребує значних регулярних витрат: зарплати бухгалтерії, адміністраторів, технічних співробітників тощо. Усі ці витрати ми покриваємо з цієї частки."),
+    "company": ("60%", "Операційні витрати", "Постійна якісна робота магазину потребує значних регулярних витрат: зарплати бухгалтерії, адміністраторів, технічних співробітників тощо. Усі ці витрати ми покриваємо з цієї частки."),
     "owner": ("40%", "Власнику франшизи", "Ваша частка — без витрат на утримання. Після підбиття підсумків місяця всі деталі дублюємо власнику франшизи."),
     "report_title": "Щомісячна звітність, прозора бухгалтерія",
     "report": [
@@ -927,7 +927,7 @@ RU["franchise"] = {
     ],
     "split_eyebrow": "Распределение прибыли",
     "split_title": "Прибыль делим <em>60 на 40</em>",
-    "company": ("60%", "Остаётся в компании", "Постоянная качественная работа магазина требует значительных регулярных расходов: зарплаты бухгалтерии, администраторов, технических сотрудников и т. д. Все эти расходы мы покрываем из этой доли."),
+    "company": ("60%", "Операционные расходы", "Постоянная качественная работа магазина требует значительных регулярных расходов: зарплаты бухгалтерии, администраторов, технических сотрудников и т. д. Все эти расходы мы покрываем из этой доли."),
     "owner": ("40%", "Владельцу франшизы", "Ваша доля — без расходов на содержание. После подведения итогов месяца все детали дублируем владельцу франшизы."),
     "report_title": "Ежемесячная отчётность, прозрачная бухгалтерия",
     "report": [
@@ -1027,7 +1027,7 @@ EN["franchise"] = {
     ],
     "split_eyebrow": "Profit split",
     "split_title": "We split profit <em>60 / 40</em>",
-    "company": ("60%", "Stays with the company", "Running a shop well takes significant regular costs: salaries for accountants, managers, technical staff and so on. We cover all of them from this share."),
+    "company": ("60%", "Operating costs", "Running a shop well takes significant regular costs: salaries for accountants, managers, technical staff and so on. We cover all of them from this share."),
     "owner": ("40%", "Goes to the franchise owner", "Your share carries no running costs. Once the month is closed, we send the franchise owner all the details."),
     "report_title": "Monthly reports, transparent accounting",
     "report": [
