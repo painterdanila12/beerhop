@@ -25,7 +25,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "29"
+VERSION = "30"
 
 esc = html.escape
 
@@ -633,7 +633,7 @@ def page_home(c):
   <div class="wrap"><div class="facts reveal">{facts}</div></div>
 </section>
 
-<div class="marquee" aria-hidden="true"><div class="marquee__track">{marquee_items * 4}</div></div>
+<div class="marquee" aria-hidden="true" data-arc><div class="marquee__track">{marquee_items * 4}</div></div>
 
 <section class="about s-dark">
   <div class="wrap about__in">

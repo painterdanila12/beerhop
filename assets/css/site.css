@@ -232,6 +232,14 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .marquee span { font-family: var(--f-display); font-weight: 400; font-size: clamp(15px, 1.3vw, 18px); letter-spacing: -.02em; white-space: nowrap; }
 .marquee i { flex: none; width: 7px; height: 7px; margin: 0 26px; border-radius: 50%; background: var(--y); }
 @keyframes marquee { to { transform: translateX(-50%); } }
+/* бегущая строка дугой (site.js строит SVG поверх .marquee[data-arc]) */
+.marquee.is-arc { padding: 0; border: 0; }
+.marquee.is-arc .marquee__track { display: none; }
+.marquee svg { display: block; width: 100%; overflow: hidden; }
+.arc__edge { fill: none; stroke: var(--g-800); }
+.arc__band { fill: none; stroke: var(--black); }
+.arc__txt { font-family: var(--f-display); font-weight: 400; letter-spacing: -.02em; fill: var(--g-300); }
+.arc__dot { fill: var(--y); }
 
 /* ---------- шаги ---------- */
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: s; }

@@ -89,4 +89,80 @@
         '&body=' + encodeURIComponent(lines.join('\n'));
     });
   });
+
+  // бегущая строка дугой: 30% окружности, от левого края вверх к центру и вниз направо
+  document.querySelectorAll('.marquee[data-arc]').forEach(function (box) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var SWEEP = 0.30;                       // доля круга, которую занимает дуга
+    var half = SWEEP * Math.PI;             // половина угла дуги, рад
+    var words = [];
+    box.querySelectorAll('.marquee__track span').forEach(function (s) {
+      if (words.indexOf(s.textContent) < 0) words.push(s.textContent);
+    });
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var svg, tp, unit = 0, shift = 0, last = 0, seen = true, w0 = 0, uid = 'arc' + Math.random().toString(36).slice(2, 7);
+
+    function el(name, attrs) {
+      var n = document.createElementNS(NS, name);
+      for (var k in attrs) n.setAttribute(k, attrs[k]);
+      return n;
+    }
+    function arc(cx, cy, r, a) {             // дуга от угла -a до +a (0 — вверх)
+      return 'M' + (cx - r * Math.sin(a)) + ' ' + (cy - r * Math.cos(a)) +
+        ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + r * Math.sin(a)) + ' ' + (cy - r * Math.cos(a));
+    }
+    function build() {
+      var W = box.clientWidth;
+      if (!W || W === w0) return;
+      w0 = W;
+      var fs = Math.max(15, Math.min(18, W * 0.013));
+      var band = Math.round(fs * 3.1), gap = fs * 1.45;
+      var R = W / (2 * Math.sin(half));
+      var top = band / 2 + 2;
+      var cy = top + R;
+      var H = Math.ceil(top + R * (1 - Math.cos(half)) + band / 2 / Math.cos(half) + 2);
+      var ext = half + band / R + 0.05;     // концы ленты уходят за края
+      if (svg) svg.remove();
+      svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, height: H, focusable: 'false' });
+      svg.appendChild(el('path', { d: arc(W / 2, cy, R, ext), class: 'arc__edge', 'stroke-width': band + 2 }));
+      svg.appendChild(el('path', { d: arc(W / 2, cy, R, ext), class: 'arc__band', 'stroke-width': band }));
+      var guide = el('path', { id: uid, d: arc(W / 2, cy, R - fs * 0.36, ext), fill: 'none' });
+      svg.appendChild(guide);
+      var text = el('text', { class: 'arc__txt', 'font-size': fs });
+      tp = el('textPath', { href: '#' + uid });
+      tp.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#' + uid);
+      text.appendChild(tp);
+      svg.appendChild(text);
+      box.appendChild(svg);
+      box.classList.add('is-arc');
+      function addSet() {
+        words.forEach(function (w) {
+          var t = el('tspan', { dx: gap }); t.textContent = w; tp.appendChild(t);
+          var d = el('tspan', { dx: gap, class: 'arc__dot' }); d.textContent = '•'; tp.appendChild(d);
+        });
+      }
+      addSet();
+      unit = text.getComputedTextLength();
+      var need = Math.ceil(guide.getTotalLength() / unit) + 1;
+      for (var i = 0; i < need; i++) addSet();
+      // старт так, чтобы в центре не было пустоты
+      shift = shift % unit;
+      tp.setAttribute('startOffset', -shift);
+    }
+    function tick(t) {
+      if (seen && unit && last) {
+        shift = (shift + (t - last) * 0.05) % unit;   // 50 px/с
+        tp.setAttribute('startOffset', -shift);
+      }
+      last = t;
+      requestAnimationFrame(tick);
+    }
+    build();
+    window.addEventListener('resize', build);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { w0 = 0; build(); });
+    if (!still) requestAnimationFrame(tick);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (e) { seen = e[0].isIntersecting; last = 0; }).observe(box);
+    }
+  });
 })();
