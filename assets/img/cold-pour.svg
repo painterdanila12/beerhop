@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="currentColor" aria-hidden="true"><g transform="translate(40.600 4) scale(.8)"><path d="M181 37Q203 28 225 37Q230 40 229 46L215 112H191L177 46Q176 40 181 37Z"/><rect x="185" y="117" width="36" height="12" rx="5"/>
+<path d="M188 134H292V162H224Q218 162 218 168V196Q218 200 214 200H192Q188 200 188 196Z"/><rect x="297" y="112" width="18" height="72" rx="7"/>
+<path d="M188 52Q203 46 218 52L214 72Q203 67 192 72Z" fill="var(--cut,#e4e4e0)"/></g>
+<g transform="rotate(-3 203 290)"><path d="M126 226C112 208 130 190 148 197C156 181 180 182 188 194C200 180 226 181 234 195C252 184 282 200 272 222C270 232 262 233 256 232H142C134 233 128 231 126 226Z"/>
+<path d="M131 240H269L255 362Q253 374 241 374H159Q147 374 145 362Z"/>
+<path d="M246 256L236 346" stroke="var(--cut,#e4e4e0)" stroke-width="7" stroke-linecap="round"/>
+<circle cx="178" cy="300" r="7" fill="var(--cut,#e4e4e0)"/><circle cx="196" cy="334" r="5" fill="var(--cut,#e4e4e0)"/><circle cx="166" cy="338" r="4" fill="var(--cut,#e4e4e0)"/><circle cx="216" cy="268" r="6" fill="var(--cut,#e4e4e0)"/><circle cx="222" cy="296" r="4" fill="var(--cut,#e4e4e0)"/><circle cx="152" cy="262" r="4.500" fill="var(--cut,#e4e4e0)"/>
+<circle cx="150" cy="214" r="6" fill="var(--cut,#e4e4e0)"/><circle cx="248" cy="208" r="7" fill="var(--cut,#e4e4e0)"/><circle cx="231" cy="220" r="4" fill="var(--cut,#e4e4e0)"/></g>
+<path d="M196 168H210V214Q203 221 196 214Z" stroke="var(--cut,#e4e4e0)" stroke-width="6" paint-order="stroke"/>
+<path d="M112 128C123 144 126 150 126 157A14 14 0 0 1 98 157C98 150 101 144 112 128Z"/><path d="M146 104C153 115 155 119 155 124A9 9 0 0 1 137 124C137 119 139 115 146 104Z"/>
+<path fill="currentColor" d="M318 223Q321.51 246.49 334.74 250Q321.51 253.51 318 277Q314.49 253.51 301.26 250Q314.49 246.49 318 223Z"/><path d="M302 296C311 310 314 315 314 321A12 12 0 0 1 290 321C290 315 293 310 302 296Z"/><path fill="currentColor" d="M84 238Q87.12 258.88 98.88 262Q87.12 265.12 84 286Q80.88 265.12 69.12 262Q80.88 258.88 84 238Z"/><path fill="currentColor" d="M104 308Q105.82 320.18 112.68 322Q105.82 323.82 104 336Q102.18 323.82 95.32 322Q102.18 320.18 104 308Z"/></svg>

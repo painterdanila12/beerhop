@@ -25,7 +25,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "31"
+VERSION = "32"
 
 esc = html.escape
 
@@ -661,21 +661,27 @@ def page_home(c):
     return layout(c, h["meta_title"], h["meta_desc"], main)
 
 
+# «Як ми бережемо холод»: круги волной (рисунки assets/img/cold-*.svg, цвета как у range-*), за ними дорога.
+CHAIN_ART = ["cold-fridge", "cold-pour", "cold-bag", "cold-road"]
+_ROAD = "M-400 60C-200 120-60 0 125 0C250 0 250 100 375 100C500 100 500 0 625 0C750 0 750 100 875 100C1060 100 1200 0 1400 40"
+CHAIN_ROAD = (f'<svg class="road" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">'
+              f'<path class="road__tar" d="{_ROAD}"/><path class="road__dash" d="{_ROAD}"/></svg>')
+
+
 def page_delivery(c):
     d = c.t["delivery"]
     facts = "".join(f'<div class="fact"><strong>{b}</strong><span>{s}</span></div>' for b, s in d["facts"])
-    chain_icons = ["fridge", "glass", "bag", "route"]
     chain = "".join(
-        f'<li class="chain__item reveal"><span class="chain__ic">{icon(chain_icons[i], "ic ic--lg")}</span><h3>{t}</h3><p>{x}</p></li>'
-        for i, (t, x) in enumerate(d["chain"]))
+        f'<li class="chain__item reveal"><span class="chain__c">{(ROOT / "assets/img" / f"{name}.svg").read_text(encoding="utf-8").strip()}</span><div><h3>{t}</h3><p>{x}</p></div></li>'
+        for name, (t, x) in zip(CHAIN_ART, d["chain"]))
     blocks = "".join(f'<article class="card card--white reveal"><h3>{t}</h3><p>{x}</p></article>' for t, x in d["blocks"])
     main = f"""
 {page_hero(d['eyebrow'], d['title'], d['lead'], f'<div class="facts facts--4 reveal">{facts}</div>')}
 {map_section(c, "s-dark sec--flush")}
-<section class="sec s-light">
+<section class="sec s-light chain-sec">
   <div class="wrap">
     {sec_head(d['chain_eyebrow'], d['chain_title'])}
-    <ol class="chain">{chain}</ol>
+    <div class="chain-road">{CHAIN_ROAD}<ol class="chain">{chain}</ol></div>
   </div>
 </section>
 <section class="sec s-gray">
