@@ -16,6 +16,7 @@
   --g-100: #f2f2f0;
   --white: #fff;
   --paper: #fff8e6;
+  --amber: #f5b700; /* фон блоків .s-gray замість холодного сірого */
 
   --f-display: "Unbounded", "Arial Black", system-ui, sans-serif;
   --f-text: "Onest", -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
@@ -60,6 +61,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .display--md { font-size: clamp(34px, 4.8vw, 64px); }
 .display em, .h2 em { font-style: normal; color: var(--y); }
 .s-light .h2 em, .s-gray .h2 em { color: inherit; background: linear-gradient(transparent 62%, var(--y) 62%, var(--y) 92%, transparent 92%); padding: 0 .04em; }
+.s-gray .h2 em { background: linear-gradient(transparent 62%, var(--paper) 62%, var(--paper) 92%, transparent 92%); }
 .s-yellow .display em { color: var(--ink); }
 .h2 {
   font-family: var(--f-display); font-weight: 700;
@@ -112,7 +114,13 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 /* ---------- секции ---------- */
 .s-dark { background: var(--black); color: var(--white); }
 .s-light { background: var(--paper); }
-.s-gray { background: var(--g-100); }
+.s-gray { background: var(--amber); }
+/* на бурштиновому: сірий текст — темніший, жовте (виділення, кнопка) зливається — замінюємо */
+.s-gray .eyebrow, .s-gray .lead, .s-gray .form__note, .s-gray .fr-sub--sm { color: rgba(20, 19, 14, .72); }
+.s-gray .btn--yellow { background: var(--ink); color: var(--white); }
+.s-gray .btn--yellow:hover { background: var(--g-700); }
+.s-gray .qa:not([open]) { background: var(--paper); }
+.s-gray .qa:not([open]) .qa__ic { background: var(--amber); }
 .s-yellow { background: var(--y); color: var(--ink); }
 .sec { padding: var(--sec) 0; }
 .sec-head { margin-bottom: clamp(40px, 5vw, 64px); max-width: 820px; }
@@ -272,7 +280,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .loc__meta dd { margin: 0; font-size: 15px; }
 .loc__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 10px; }
 .loc.is-draft { background: transparent; box-shadow: inset 0 0 0 1.5px var(--g-200); }
-.s-gray .loc.is-draft { background: transparent; box-shadow: inset 0 0 0 1.5px var(--g-300); }
+.s-gray .loc.is-draft { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(20, 19, 14, .25); }
+.s-gray .loc.is-draft h3, .s-gray .loc.is-draft .loc__addr { color: rgba(20, 19, 14, .6); }
 .loc.is-draft h3, .loc.is-draft .loc__addr { color: var(--g-500); }
 .badge { align-self: flex-start; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 99px; background: var(--g-200); color: var(--g-700); font-size: 13px; font-weight: 600; }
 .badge--y { background: var(--y); color: var(--ink); }
