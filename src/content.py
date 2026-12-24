@@ -144,7 +144,9 @@ UK = {
             ("Холодне", "термосумка від дверей холодильника до ваших"),
             ("10:00–23:00", "приймаємо замовлення щодня"),
         ],
-        "chain_eyebrow": "Як ми бережемо холод",
+        "cat_hi": "Це вам!", "cat_ask": "Питайте — усе розповім",
+        "cat_alt": "Котик-кур’єр у чорній кепці beerhop з паперовим пакетом, поруч жовта термосумка",
+        "chain_alts": ["Кег із підключеним краном у холодильній кімнаті", "Розливне пиво наливають у пляшку", "Пляшку beerhop кладуть у жовту термосумку", "Скутер кур’єра з термосумкою на мокрій дорозі"],
         "chain_title": "Від холодильника до келиха — без жодного шансу нагрітися",
         "chain": [
             ("Холодильник", "Кеги й пляшки зберігаються охолодженими до моменту замовлення."),
@@ -384,7 +386,9 @@ RU = {
             ("Холодное", "термосумка от двери холодильника до вашей"),
             ("10:00–23:00", "принимаем заказы каждый день"),
         ],
-        "chain_eyebrow": "Как мы бережём холод",
+        "cat_hi": "Это вам!", "cat_ask": "Спрашивайте — всё расскажу",
+        "cat_alt": "Котик-курьер в чёрной кепке beerhop с бумажным пакетом, рядом жёлтая термосумка",
+        "chain_alts": ["Кега с подключённым краном в холодильной комнате", "Разливное пиво наливают в бутылку", "Бутылку beerhop кладут в жёлтую термосумку", "Скутер курьера с термосумкой на мокрой дороге"],
         "chain_title": "От холодильника до бокала — без единого шанса нагреться",
         "chain": [
             ("Холодильник", "Кеги и бутылки хранятся охлаждёнными до момента заказа."),
@@ -624,7 +628,9 @@ EN = {
             ("Ice cold", "thermal bag from our fridge to your door"),
             ("10:00–23:00", "orders accepted daily"),
         ],
-        "chain_eyebrow": "How we keep it cold",
+        "cat_hi": "This is for you!", "cat_ask": "Ask me anything",
+        "cat_alt": "A kitten courier in a black beerhop cap with a paper bag, next to a yellow thermal bag",
+        "chain_alts": ["A keg with a tap attached in the cold room", "Draught beer being poured into a bottle", "A beerhop bottle going into a yellow thermal bag", "A courier’s scooter with a thermal bag on a wet road"],
         "chain_title": "From fridge to glass — with no chance to warm up",
         "chain": [
             ("Fridge", "Kegs and bottles stay chilled until you order."),

@@ -27,7 +27,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "41"
+VERSION = "42"
 
 esc = html.escape
 TV_FONTS = "&family=Handjet:wght@500&family=Press+Start+2P"  # шрифти телевізора, лише на головній
@@ -142,6 +142,7 @@ def head(c, title, desc, has_map=False):
 {f'<link rel="stylesheet" href="{c.asset("vendor/leaflet/leaflet.css")}">' if has_map else ''}
 <link rel="stylesheet" href="{c.asset('css/site.css')}">
 {f'<link rel="stylesheet" href="{c.asset("css/phone.css")}">' if c.key == 'delivery' else ''}
+{f'<link rel="stylesheet" href="{c.asset("css/delivery.css")}">' if c.key == 'delivery' else ''}
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>"""
 
@@ -301,6 +302,7 @@ def layout(c, title, desc, main, has_map=False):
 {f'<script src="{c.asset("js/tv.js")}" defer></script>' if c.key == 'home' else ''}
 {map_scripts(c) if has_map else ''}
 {f'<script src="{c.asset("js/phone.js")}" defer></script>' if c.key == 'delivery' else ''}
+{f'<script src="{c.asset("js/cat.js")}" defer></script>' if c.key == 'delivery' else ''}
 </body>
 </html>
 """
@@ -658,34 +660,55 @@ def page_home(c):
     return layout(c, h["meta_title"], h["meta_desc"], main)
 
 
-# «Як ми бережемо холод»: круги волной (рисунки assets/img/cold-*.svg, цвета как у range-*), за ними дорога.
-CHAIN_ART = ["cold-fridge", "cold-pour", "cold-bag", "cold-road"]
-_ROAD = "M-400 60C-200 120-60 0 125 0C250 0 250 100 375 100C500 100 500 0 625 0C750 0 750 100 875 100C1060 100 1200 0 1400 40"
-CHAIN_ROAD = (f'<svg class="road" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">'
-              f'<path class="road__tar" d="{_ROAD}"/><path class="road__dash" d="{_ROAD}"/></svg>')
+DL_CAT, DL_BAG = (754, 1524), (730, 822)  # розміри стікерів assets/img/dl-cat.webp і dl-thermobag.webp
+DL_STEPS = ["dl-fridge", "dl-pour", "dl-bag", "dl-road"]
 
 
 def page_delivery(c):
+    """Стилі — assets/css/delivery.css, відповіді котика — assets/js/cat.js."""
     d = c.t["delivery"]
-    facts = "".join(f'<div class="fact"><strong>{b}</strong><span>{s}</span></div>' for b, s in d["facts"])
-    chain = "".join(
-        f'<li class="chain__item reveal"><span class="chain__c">{(ROOT / "assets/img" / f"{name}.svg").read_text(encoding="utf-8").strip()}</span><div><h3>{t}</h3><p>{x}</p></div></li>'
-        for name, (t, x) in zip(CHAIN_ART, d["chain"]))
-    blocks = "".join(f'<article class="card card--white reveal"><h3>{t}</h3><p>{x}</p></article>' for t, x in d["blocks"])
+    img = lambda n, w, h, cls="", alt="", more=' loading="lazy" decoding="async"': (
+        f'<img{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} src="{c.asset(f"img/{n}.webp")}" width="{w}" height="{h}" alt="{esc(alt)}"{more}>')
+    facts = "".join(f"<div><strong>{b}</strong><span>{s}</span></div>" for b, s in d["facts"])
+    steps = "".join(
+        f"<li><figure>{img(n, 880, 1100, alt=alt)}<h3>{t}</h3></figure><p>{x}</p></li>"
+        for n, alt, (t, x) in zip(DL_STEPS, d["chain_alts"], d["chain"]))
+    asks = "".join(f'<button type="button" aria-pressed="false" data-a="{esc(x)}">{t}</button>' for t, x in d["blocks"])
+    plain = "".join(f"<p><b>{t}.</b> {x}</p>" for t, x in d["blocks"])
     main = f"""
-{page_hero(d['eyebrow'], d['title'], d['lead'], f'<div class="facts facts--4 reveal">{facts}</div>')}
-{phone_section(c, ladder, ROOT)}
-{map_section(c, "s-dark sec--flush")}
-<section class="sec s-light chain-sec">
+<section class="dl dl-hero">{img("dl-courier", 1400, 1400, "dl-hero__img", more=' fetchpriority="high"')}
   <div class="wrap">
-    {sec_head(d['chain_eyebrow'], d['chain_title'])}
-    <div class="chain-road">{CHAIN_ROAD}<ol class="chain">{chain}</ol></div>
+    <div>
+      <p class="eyebrow">{d['eyebrow']}</p>
+      <h1 class="display">{d['title']}</h1>
+      <p class="lead">{d['lead']}</p>
+    </div>
+    <div class="dl-facts">{facts}</div>
   </div>
 </section>
-<section class="sec s-gray">
-  <div class="wrap"><div class="grid grid--2">{blocks}</div></div>
+{phone_section(c, ladder, ROOT)}
+{map_section(c, "s-dark sec--flush")}
+<section class="dl dl-cold">
+  <picture><source media="(max-width: 900px)" srcset="{c.asset('img/dl-glow-m.webp')}">{img("dl-glow", 1800, 1060, "dl-cold__bg")}</picture>
+  <div class="wrap">
+    <h2>{d['chain_title']}</h2>
+    <ol>{steps}</ol>
+  </div>
 </section>
-{cta_band(c, T[c.lang]['home']['cta_title'], T[c.lang]['home']['cta_lead'], "s-gray")}"""
+<section class="dl dl-cat">
+  <div class="wrap" data-cat>
+    <div class="dl-cat__pic">{img("dl-thermobag", *DL_BAG, "dl-cat__bag")}{img("dl-cat", *DL_CAT, "dl-cat__cat", d['cat_alt'])}</div>
+    <div>
+      <div class="dl-cat__slot" aria-live="polite">
+        <p class="dl-say dl-say--hi"><b>{d['cat_hi']}</b>{d['cat_ask']}</p>
+        <div class="dl-say dl-say--a" hidden><b></b><span></span></div>
+      </div>
+      <div class="dl-asks">{asks}</div>
+      <noscript>{plain}</noscript>
+    </div>
+  </div>
+</section>
+{cta_band(c, T[c.lang]['home']['cta_title'], T[c.lang]['home']['cta_lead'], "dl-paper")}"""
     return layout(c, d["meta_title"], d["meta_desc"], main, has_map=True)
 
 
