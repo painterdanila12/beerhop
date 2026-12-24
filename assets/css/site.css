@@ -631,7 +631,7 @@ html.age-pending body { overflow: hidden; }
 /* ---------- «Для кого»: карусель по кругу ---------- */
 .who { overflow: hidden; --fade: .7; } /* --fade — насколько гаснут соседние фото */
 .who.s-dark { --fade: .55; }
-.who__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto 1fr; column-gap: clamp(32px, 4vw, 56px); }
+.who__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto auto 1fr; column-gap: clamp(32px, 4vw, 56px); }
 .who__t { grid-area: 2/1; }
 .who__t .h2 { font-size: clamp(28px, 3.2vw, 44px); line-height: 1.1; }
 .who__loop {
@@ -654,8 +654,18 @@ html.age-pending body { overflow: hidden; }
 .who__ph h3 { position: absolute; z-index: 1; left: 24px; right: 20px; bottom: 20px; color: var(--white); font: 700 clamp(23px, 2.3vw, 30px)/1.15 var(--f-display); letter-spacing: -.02em; }
 .who__card p { padding: 18px 4px 0; font-size: 18px; line-height: 1.5; color: var(--g-500); text-wrap: pretty; }
 .who.s-dark .who__card p { color: var(--g-300); }
+.who__nav { grid-area: 3/1; display: none; align-items: center; gap: 10px; margin-top: 32px; }
+.who--on .who__nav { display: flex; }
+.who__btn { width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--white); transition: transform .3s var(--ease), background-color .2s; }
+.who__btn:hover { background: var(--g-700); }
+.who__btn:active { transform: scale(.94); }
+.who__btn:focus-visible { border-radius: 50%; }
+.who.s-dark .who__btn { background: var(--y); color: var(--ink); }
+.who__btn svg { width: 22px; height: 22px; }
+.who__n { margin-left: 8px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--g-500); }
 @media (max-width: 860px) {
-  .who__in { grid-template: auto auto / minmax(0, 1fr); row-gap: 30px; }
+  .who__in { grid-template: auto auto auto / minmax(0, 1fr); row-gap: 30px; }
+  .who__nav { grid-area: 3/1; margin: 0; justify-content: center; }
   .who__t { grid-area: 1/1; }
   .who__loop { --w: min(68vw, 380px); grid-area: 2/1; margin-inline: calc(-1 * var(--pad)); }
   .who--on .who__loop { -webkit-mask: none; mask: none; }

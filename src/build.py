@@ -26,7 +26,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "39"
+VERSION = "40"
 
 esc = html.escape
 TV_FONTS = "&family=Handjet:wght@500&family=Press+Start+2P"  # шрифти телевізора, лише на головній
@@ -460,6 +460,9 @@ WHO_PHOTOS = [("home", 1024, "62% 100%"), ("friends", 1024, "64% 50%"), ("match"
 
 def who_section(c):
     h = c.t["home"]
+    prev, nxt, of = h["who_ui"]
+    chev = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+            'stroke-linejoin="round" aria-hidden="true"><path d="{}"/></svg>')
     cards = "".join(
         f'<article class="who__card"><figure class="who__ph"><img src="{c.asset(f"img/who-{name}.webp")}" width="1024" '
         f'height="{ht}" alt="" loading="lazy" decoding="async" draggable="false" style="object-position:{pos}">'
@@ -469,6 +472,11 @@ def who_section(c):
   <div class="wrap who__in">
     <div class="who__t reveal"><p class="eyebrow">{h['who_eyebrow']}</p><h2 class="h2">{h['who_title']}</h2></div>
     <div class="who__loop reveal" tabindex="0" role="region" aria-label="{h['who_eyebrow']}">{cards}</div>
+    <div class="who__nav">
+      <button class="who__btn" type="button" aria-label="{prev}">{chev.format('M15 5l-7 7 7 7')}</button>
+      <button class="who__btn" type="button" aria-label="{nxt}">{chev.format('M9 5l7 7-7 7')}</button>
+      <span class="who__n" data-of="{of}"></span>
+    </div>
   </div>
 </section>"""
 
@@ -697,7 +705,6 @@ def page_locations(c):
             f'<a class="btn btn--ghost" href="#classic">{d["classic_title"]} <span class="count">{n_cl}</span></a></div>')
     main = f"""
 {page_hero(d['eyebrow'], d['title'], d['lead'], jump)}
-{map_section(c, "s-dark sec--flush")}
 <section class="sec s-light" id="online">
   <div class="wrap">
     {sec_head('<span class="dot dot--y"></span>' + T[c.lang]['loc']['online'], d['online_title'], d['online_lead'])}
@@ -711,7 +718,7 @@ def page_locations(c):
   </div>
 </section>
 {cta_band(c, T[c.lang]['home']['cta_title'], T[c.lang]['home']['cta_lead'], "s-gray")}"""
-    return layout(c, d["meta_title"], d["meta_desc"], main, has_map=True)
+    return layout(c, d["meta_title"], d["meta_desc"], main)
 
 
 def mail_form(c, kind, fields, email, subject, options=None):

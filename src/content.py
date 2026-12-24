@@ -108,6 +108,7 @@ UK = {
         },
         "who_eyebrow": "Для кого",
         "who_title": "Для всіх, кому за 18 і хочеться пива — без походу в магазин",
+        "who_ui": ("Попереднє фото", "Наступне фото", "з"),
         "who": [
             ("Вечір удома", "Фільм, серіал, гра — і холодне пиво без зайвих рухів."),
             ("Компанія друзів", "Кілька літрів різного розливного на всіх в одному замовленні."),
@@ -347,6 +348,7 @@ RU = {
         },
         "who_eyebrow": "Для кого",
         "who_title": "Для всех, кому за 18 и хочется пива — без похода в магазин",
+        "who_ui": ("Предыдущее фото", "Следующее фото", "из"),
         "who": [
             ("Вечер дома", "Фильм, сериал, игра — и холодное пиво без лишних движений."),
             ("Компания друзей", "Несколько литров разного разливного на всех в одном заказе."),
@@ -586,6 +588,7 @@ EN = {
         },
         "who_eyebrow": "Who it’s for",
         "who_title": "For anyone over 18 who wants a beer without a trip to the shop",
+        "who_ui": ("Previous photo", "Next photo", "of"),
         "who": [
             ("Night in", "A film, a series, a game — and cold beer without leaving the sofa."),
             ("Friends over", "A few litres of different drafts for everyone in a single order."),

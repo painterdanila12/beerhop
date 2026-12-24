@@ -5,7 +5,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const SHOW=5000,REST=10000,GLIDE=1300; // мс
 const mod=(a,n)=>((a%n)+n)%n;
 document.querySelectorAll('[data-who]').forEach(s=>{
-  const box=s.querySelector('.who__loop'),cards=[...box.children],N=cards.length;
+  const box=s.querySelector('.who__loop'),cards=[...box.children],N=cards.length,out=s.querySelector('.who__n'),[prev,next]=s.querySelectorAll('.who__btn');
   s.classList.add('who--on');
   // pos — где карусель сейчас (дробное), to — куда едет. Оба растут без предела, круг получается через остаток от N
   let pos=0,to=0,raf=0,last=0,w=1,glide=null,timer=0,wait=SHOW,seen=false,d=null;
@@ -21,7 +21,7 @@ document.querySelectorAll('[data-who]').forEach(s=>{
       c.lastChild.style.opacity=Math.max(0,1-a*2.2);
     });
   };
-  const say=()=>{const i=mod(to,N);cards.forEach((c,k)=>c.setAttribute('aria-hidden',k!==i))};
+  const say=()=>{const i=mod(to,N);out.textContent=`${i+1} ${out.dataset.of} ${N}`;cards.forEach((c,k)=>c.setAttribute('aria-hidden',k!==i))};
   const tick=t=>{
     const dt=Math.min(.05,(t-last)/1000||.016);last=t;
     if(glide){const k=Math.min(1,(t-glide.t)/GLIDE);pos=glide.p+(to-glide.p)*(k<.5?4*k*k*k:1-Math.pow(2-2*k,3)/2)}
@@ -34,6 +34,7 @@ document.querySelectorAll('[data-who]').forEach(s=>{
   const hold=()=>{clearTimeout(timer);glide=null;wait=REST};
   const run=()=>{say();if(calm.matches){pos=to=mod(to,N);draw();return}if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
   const go=n=>{hold();to+=n;run()};
+  prev.onclick=()=>go(-1);next.onclick=()=>go(1);
   box.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(d)}});
 
   // палец или мышь: карточка идёт точно за рукой, вертикальная прокрутка страницы не мешает
