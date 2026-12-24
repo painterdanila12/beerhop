@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from content import T  # noqa: E402
+from phone import phone_section  # noqa: E402
 
 SITE = json.loads((ROOT / "src" / "site.json").read_text(encoding="utf-8"))
 DIST = ROOT / "dist"
@@ -26,7 +27,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "40"
+VERSION = "41"
 
 esc = html.escape
 TV_FONTS = "&family=Handjet:wght@500&family=Press+Start+2P"  # шрифти телевізора, лише на головній
@@ -140,6 +141,7 @@ def head(c, title, desc, has_map=False):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;700;800{TV_FONTS if c.key == 'home' else ''}&display=swap">
 {f'<link rel="stylesheet" href="{c.asset("vendor/leaflet/leaflet.css")}">' if has_map else ''}
 <link rel="stylesheet" href="{c.asset('css/site.css')}">
+{f'<link rel="stylesheet" href="{c.asset("css/phone.css")}">' if c.key == 'delivery' else ''}
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>"""
 
@@ -298,6 +300,7 @@ def layout(c, title, desc, main, has_map=False):
 <script src="{c.asset('js/who.js')}" defer></script>
 {f'<script src="{c.asset("js/tv.js")}" defer></script>' if c.key == 'home' else ''}
 {map_scripts(c) if has_map else ''}
+{f'<script src="{c.asset("js/phone.js")}" defer></script>' if c.key == 'delivery' else ''}
 </body>
 </html>
 """
@@ -618,9 +621,6 @@ def page_home(c):
     facts = "".join(f'<div class="fact"><strong>{b}</strong><span>{s}</span></div>' for b, s in h["facts"])
     marquee_items = "".join(f"<span>{w}</span><i></i>" for w in h["marquee"])
     about = "".join(f"<p>{p}</p>" for p in h["about"][:2])
-    steps = "".join(
-        f'<li class="reveal"><span class="how__n" aria-hidden="true">{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></li>'
-        for i, (t, d) in enumerate(h["steps"]))
     main = f"""
 <section class="top s-dark">
   <div class="wrap top__in">
@@ -649,13 +649,6 @@ def page_home(c):
 
 {why_section(c)}
 
-<section class="sec how s-light">
-  <div class="wrap how__in">
-    <h2 class="ladder reveal">{ladder(h['how_title'])}</h2>
-    <ol class="how__list">{steps}</ol>
-  </div>
-</section>
-
 {who_section(c)}
 
 {range_section(c)}
@@ -681,6 +674,7 @@ def page_delivery(c):
     blocks = "".join(f'<article class="card card--white reveal"><h3>{t}</h3><p>{x}</p></article>' for t, x in d["blocks"])
     main = f"""
 {page_hero(d['eyebrow'], d['title'], d['lead'], f'<div class="facts facts--4 reveal">{facts}</div>')}
+{phone_section(c, ladder, ROOT)}
 {map_section(c, "s-dark sec--flush")}
 <section class="sec s-light chain-sec">
   <div class="wrap">

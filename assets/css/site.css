@@ -808,8 +808,6 @@ html.age-pending body { overflow: hidden; }
 .about__txt { grid-column: 1 / -1; order: 1; position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(32px, 5vw, 72px); margin-top: clamp(32px, 4vw, 56px); }
 .about__txt p { font-size: clamp(17px, 1.35vw, 19px); line-height: 1.6; text-wrap: pretty; }
 
-.how + .who { padding-top: 0; } /* обидві кремові: досить одного відступу */
-.how__in { display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(32px, 5vw, 72px); align-items: start; }
 .how__list li { display: grid; grid-template-columns: clamp(64px, 7vw, 104px) 1fr; align-items: start; padding: 22px 0 26px; border-top: 1px solid var(--ink); }
 .how__n { font: 400 clamp(48px, 5vw, 72px)/.9 var(--f-display); letter-spacing: -.05em; }
 .how__list h3 { font: 700 clamp(18px, 1.6vw, 23px)/1.2 var(--f-display); letter-spacing: -.03em; }
@@ -821,7 +819,7 @@ html.age-pending body { overflow: hidden; }
   .top__lead { margin-top: 22px; max-width: none; }
   .top .btns { margin-top: 24px; }
   .trio { position: relative; right: auto; bottom: auto; margin: 28px auto 0; }
-  .about__in, .about__txt, .how__in { grid-template-columns: minmax(0, 1fr); }
+  .about__in, .about__txt { grid-template-columns: minmax(0, 1fr); }
   .about__img { order: 0; margin: 28px 0 0; }
   .about .ladder { white-space: normal; }
 }
