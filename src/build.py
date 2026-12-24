@@ -26,7 +26,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "38"
+VERSION = "39"
 
 esc = html.escape
 TV_FONTS = "&family=Handjet:wght@500&family=Press+Start+2P"  # шрифти телевізора, лише на головній
@@ -400,21 +400,21 @@ def loc_card(c, loc):
 </article>"""
 
 
-# «Асортимент»: круги с рисунками assets/img/range-*.svg. Рисунок вставляется в страницу, цвет — currentColor и --cut (прорези, цвет круга).
-RANGE_ART = ["range-beer", "range-cider", "range-packed", "range-snacks"]
+# «Асортимент»: мозаика из фото assets/img/range-*.webp (порядок как в content.py): файл, ширина, высота.
+RANGE_PHOTOS = [("beer", 1300, 1950), ("cider", 1800, 1200), ("packed", 1800, 1204), ("snacks", 1800, 1363)]
 
 
 def range_section(c):
     h = c.t["home"]
     items = "".join(
-        f'<li class="range__it"><span class="range__c">{(ROOT / "assets/img" / f"{name}.svg").read_text(encoding="utf-8").strip()}</span>'
-        f'<h3>{t}</h3><p>{d}</p></li>'
-        for name, (t, d) in zip(RANGE_ART, h["range"]))
-    return f"""<section class="range">
-  <div class="range__top s-dark"><div class="wrap split-head">
+        f'<li class="range__it range__it--{name}"><img src="{c.asset(f"img/range-{name}.webp")}" width="{w}" height="{ht}" alt="" loading="lazy" decoding="async">'
+        f'<div class="range__t"><h3>{t}</h3><p>{d}</p></div></li>'
+        for (name, w, ht), (t, d) in zip(RANGE_PHOTOS, h["range"]))
+    return f"""<section class="range s-dark">
+  <div class="wrap split-head">
     <h2 class="ladder reveal">{ladder(h['range_title'])}</h2>
     <p class="range__lead reveal">{h['range_lead']}</p>
-  </div></div>
+  </div>
   <div class="wrap"><ul class="range__row reveal">{items}</ul></div>
 </section>"""
 
