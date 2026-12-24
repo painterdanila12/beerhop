@@ -107,7 +107,6 @@ UK = {
             "area_d": "Мережа росте, а з нею — зона доставки. Свою адресу перевірте в розділі «Доставка».",
         },
         "who_eyebrow": "Для кого",
-        "who_ui": ("Попереднє фото", "Наступне фото", "з"),
         "who_title": "Для всіх, кому за 18 і хочеться пива — без походу в магазин",
         "who": [
             ("Вечір удома", "Фільм, серіал, гра — і холодне пиво без зайвих рухів."),
@@ -347,7 +346,6 @@ RU = {
             "area_d": "Сеть растёт, а с ней — зона доставки. Свой адрес проверьте в разделе «Доставка».",
         },
         "who_eyebrow": "Для кого",
-        "who_ui": ("Предыдущее фото", "Следующее фото", "из"),
         "who_title": "Для всех, кому за 18 и хочется пива — без похода в магазин",
         "who": [
             ("Вечер дома", "Фильм, сериал, игра — и холодное пиво без лишних движений."),
@@ -587,7 +585,6 @@ EN = {
             "area_d": "The network keeps growing, and so does the delivery area. Check your address on the Delivery page.",
         },
         "who_eyebrow": "Who it’s for",
-        "who_ui": ("Previous photo", "Next photo", "of"),
         "who_title": "For anyone over 18 who wants a beer without a trip to the shop",
         "who": [
             ("Night in", "A film, a series, a game — and cold beer without leaving the sofa."),

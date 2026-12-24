@@ -1,12 +1,14 @@
-/* «Для кого»: карусель по кругу. В центре одно фото, соседние полупрозрачные. */
+/* «Для кого»: карусель по кругу. В центре одно фото, соседние полупрозрачные.
+   Листается сама: карточка стоит SHOW, потом плавно едет дальше. Человек листнул сам — ждём REST и продолжаем. */
 (() => {
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const SHOW=5000,REST=10000,GLIDE=1300; // мс
 const mod=(a,n)=>((a%n)+n)%n;
 document.querySelectorAll('[data-who]').forEach(s=>{
-  const box=s.querySelector('.who__loop'),cards=[...box.children],N=cards.length,out=s.querySelector('.who__n'),[prev,next]=s.querySelectorAll('.who__btn');
+  const box=s.querySelector('.who__loop'),cards=[...box.children],N=cards.length;
   s.classList.add('who--on');
   // pos — где карусель сейчас (дробное), to — куда едет. Оба растут без предела, круг получается через остаток от N
-  let pos=0,to=0,raf=0,last=0,w=1;
+  let pos=0,to=0,raf=0,last=0,w=1,glide=null,timer=0,wait=SHOW,seen=false,d=null;
   const step=()=>w*.97;
   const draw=()=>{
     cards.forEach((c,k)=>{
@@ -19,21 +21,23 @@ document.querySelectorAll('[data-who]').forEach(s=>{
       c.lastChild.style.opacity=Math.max(0,1-a*2.2);
     });
   };
-  const say=()=>{const i=mod(to,N);out.textContent=`${i+1} ${out.dataset.of} ${N}`;cards.forEach((c,k)=>c.setAttribute('aria-hidden',k!==i))};
+  const say=()=>{const i=mod(to,N);cards.forEach((c,k)=>c.setAttribute('aria-hidden',k!==i))};
   const tick=t=>{
     const dt=Math.min(.05,(t-last)/1000||.016);last=t;
-    pos+=(to-pos)*(1-Math.exp(-dt*8));
-    if(Math.abs(to-pos)<.0015){pos=to=mod(to,N);raf=0;draw();return}
+    if(glide){const k=Math.min(1,(t-glide.t)/GLIDE);pos=glide.p+(to-glide.p)*(k<.5?4*k*k*k:1-Math.pow(2-2*k,3)/2)}
+    else pos+=(to-pos)*(1-Math.exp(-dt*8));
+    if(Math.abs(to-pos)<.0015&&(!glide||t-glide.t>=GLIDE)){pos=to=mod(to,N);raf=0;glide=null;draw();plan();return}
     draw();raf=requestAnimationFrame(tick);
   };
+  // следующее перелистывание само; только пока раздел на экране, никто не держит карточку и анимации не отключены
+  const plan=()=>{clearTimeout(timer);if(!seen||d||calm.matches)return;timer=setTimeout(()=>{if(d||raf||!seen)return;wait=SHOW;to+=1;glide={p:pos,t:performance.now()};run()},wait)};
+  const hold=()=>{clearTimeout(timer);glide=null;wait=REST};
   const run=()=>{say();if(calm.matches){pos=to=mod(to,N);draw();return}if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
-  const go=d=>{to+=d;run()};
-  prev.onclick=()=>go(-1);next.onclick=()=>go(1);
+  const go=n=>{hold();to+=n;run()};
   box.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(d)}});
 
   // палец или мышь: карточка идёт точно за рукой, вертикальная прокрутка страницы не мешает
-  let d=null;
-  box.addEventListener('pointerdown',e=>{if(e.button||d)return;cancelAnimationFrame(raf);raf=0;d={id:e.pointerId,x:e.clientX,p:pos,dx:0,t:e.timeStamp}});
+  box.addEventListener('pointerdown',e=>{if(e.button||d)return;hold();cancelAnimationFrame(raf);raf=0;d={id:e.pointerId,x:e.clientX,p:pos,dx:0,t:e.timeStamp}});
   box.addEventListener('pointermove',e=>{
     if(!d||e.pointerId!==d.id)return;d.dx=e.clientX-d.x;
     if(Math.abs(d.dx)>6&&!box.hasPointerCapture(d.id))box.setPointerCapture(d.id);
@@ -62,6 +66,7 @@ document.querySelectorAll('[data-who]').forEach(s=>{
   // все фото грузятся заранее, когда раздел уже близко
   const near=new IntersectionObserver(([e])=>{if(e.isIntersecting){near.disconnect();box.querySelectorAll('img').forEach(i=>i.loading='eager')}},{rootMargin:'800px'});
   near.observe(s);
+  new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(!raf)plan()},{threshold:.35}).observe(box);
   const size=new ResizeObserver(()=>{w=cards[0].offsetWidth;draw()});size.observe(box);
   w=cards[0].offsetWidth;draw();say();
 });

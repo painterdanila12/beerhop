@@ -26,7 +26,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "37"
+VERSION = "38"
 
 esc = html.escape
 TV_FONTS = "&family=Handjet:wght@500&family=Press+Start+2P"  # шрифти телевізора, лише на головній
@@ -460,23 +460,15 @@ WHO_PHOTOS = [("home", 1024, "62% 100%"), ("friends", 1024, "64% 50%"), ("match"
 
 def who_section(c):
     h = c.t["home"]
-    prev, nxt, of = h["who_ui"]
     cards = "".join(
         f'<article class="who__card"><figure class="who__ph"><img src="{c.asset(f"img/who-{name}.webp")}" width="1024" '
         f'height="{ht}" alt="" loading="lazy" decoding="async" draggable="false" style="object-position:{pos}">'
         f'<h3>{t}</h3></figure><p>{d}</p></article>'
         for (name, ht, pos), (t, d) in zip(WHO_PHOTOS, h["who"]))
-    chev = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
-            'stroke-linejoin="round" aria-hidden="true"><path d="{}"/></svg>')
     return f"""<section class="sec s-light who" data-who>
   <div class="wrap who__in">
     <div class="who__t reveal"><p class="eyebrow">{h['who_eyebrow']}</p><h2 class="h2">{h['who_title']}</h2></div>
     <div class="who__loop reveal" tabindex="0" role="region" aria-label="{h['who_eyebrow']}">{cards}</div>
-    <div class="who__nav">
-      <button class="who__btn" type="button" aria-label="{prev}">{chev.format('M15 5l-7 7 7 7')}</button>
-      <button class="who__btn" type="button" aria-label="{nxt}">{chev.format('M9 5l7 7-7 7')}</button>
-      <span class="who__n" data-of="{of}" aria-live="polite"></span>
-    </div>
   </div>
 </section>"""
 
