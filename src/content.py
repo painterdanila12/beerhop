@@ -91,6 +91,7 @@ UK = {
         ],
         "why_eyebrow": "Чому наша доставка",
         "why_title": "Найкраща доставка <span>пива в Києві</span> <em>І ось чому</em>",
+        "why_ui": ("Наступний слайд", "Зупинити", "Продовжити"),
         "why": {
             "cold_t": "Завжди холодне",
             "cold_d": "Пиво стоїть у холодильнику до останньої хвилини і їде в термосумці. Ви відкриваєте його таким, яким воно має бути.",
@@ -330,6 +331,7 @@ RU = {
         ],
         "why_eyebrow": "Почему наша доставка",
         "why_title": "Лучшая доставка <span>пива в Киеве</span> <em>И вот почему</em>",
+        "why_ui": ("Следующий слайд", "Остановить", "Продолжить"),
         "why": {
             "cold_t": "Всегда холодное",
             "cold_d": "Пиво стоит в холодильнике до последней минуты и едет в термосумке. Вы открываете его таким, каким оно должно быть.",
@@ -569,6 +571,7 @@ EN = {
         ],
         "why_eyebrow": "Why our delivery",
         "why_title": "The best beer <span>delivery in Kyiv</span> <em>Here’s why</em>",
+        "why_ui": ("Next slide", "Pause", "Play"),
         "why": {
             "cold_t": "Always cold",
             "cold_d": "Beer stays in the fridge until the last minute and travels in a thermal bag. You open it exactly as it should be.",

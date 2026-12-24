@@ -10,6 +10,7 @@ import html
 import json
 import os
 import random
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -25,9 +26,10 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "36"
+VERSION = "37"
 
 esc = html.escape
+TV_FONTS = "&family=Handjet:wght@500&family=Press+Start+2P"  # шрифти телевізора, лише на головній
 
 
 # ---------- адреса ----------
@@ -135,7 +137,7 @@ def head(c, title, desc, has_map=False):
 <link rel="icon" href="{c.asset('img/icon.svg')}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;700;800{TV_FONTS if c.key == 'home' else ''}&display=swap">
 {f'<link rel="stylesheet" href="{c.asset("vendor/leaflet/leaflet.css")}">' if has_map else ''}
 <link rel="stylesheet" href="{c.asset('css/site.css')}">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
@@ -294,6 +296,7 @@ def layout(c, title, desc, main, has_map=False):
 <script src="{c.asset('js/site.js')}" defer></script>
 <script src="{c.asset('js/glow.js')}" defer></script>
 <script src="{c.asset('js/who.js')}" defer></script>
+{f'<script src="{c.asset("js/tv.js")}" defer></script>' if c.key == 'home' else ''}
 {map_scripts(c) if has_map else ''}
 </body>
 </html>
@@ -575,19 +578,20 @@ def fmt_km(m):
 
 
 def why_section(c):
-    """«Чому наша доставка»: фото вывески в круге и список причин; описание открывается при наведении (только CSS)."""
+    """«Чому наша доставка»: ретро-телевізор. Тут лише текст і дані слайдів, сцену будує assets/js/tv.js."""
     h = c.t["home"]
     w = h["why"]
-    items = "".join(f'<li tabindex="0"><h3>{w[k + "_t"]}</h3><div><p>{w[k + "_d"]}</p></div></li>'
-                    for k in ("cold", "fast", "fresh", "free", "door", "area"))
-    return f"""<section class="sec s-dark why" id="why">
-  <div class="wrap why__in">
-    <div class="why__ph"><img src="{c.asset('img/why-neon.jpg')}" width="1400" height="1400" alt="" loading="lazy" decoding="async"></div>
-    <div class="why__txt">
-      <h2 class="why__h reveal">{h['why_title']}</h2>
-      <div class="reveal"><ul class="hv">{items}</ul></div>
-    </div>
-  </div>
+    reasons = [(w[k + "_t"], w[k + "_d"]) for k in ("cold", "fast", "fresh", "free", "door", "area")]
+    title, answer = (re.sub(r"<[^>]+>", "", p).strip() for p in h["why_title"].split("<em>"))
+    data = {
+        "src": c.asset("img/tv/*"),
+        "ui": dict(zip(("next", "pause", "play"), h["why_ui"])),
+        "slides": [{"t": title, "s": 3600}, {"t": answer, "s": 2400, "hot": 1}] + [{"t": t, "d": d} for t, d in reasons],
+    }
+    items = "".join(f"<div><dt>{t}</dt><dd>{d}</dd></div>" for t, d in reasons)
+    return f"""<section class="tvb s-dark" id="why" data-tv>
+  <div class="wrap tvb__text"><h2 class="tvb__h">{h['why_title']}</h2><dl>{items}</dl></div>
+  <script type="application/json" data-tv-data>{json.dumps(data, ensure_ascii=False)}</script>
 </section>"""
 
 
@@ -643,14 +647,14 @@ def page_home(c):
   </div>
 </section>
 
+{why_section(c)}
+
 <section class="sec how s-light">
   <div class="wrap how__in">
     <h2 class="ladder reveal">{ladder(h['how_title'])}</h2>
     <ol class="how__list">{steps}</ol>
   </div>
 </section>
-
-{why_section(c)}
 
 {who_section(c)}
 
