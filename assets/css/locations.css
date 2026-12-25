@@ -1,0 +1,77 @@
+/* «Наші локації»: неонова вивіска, вітрини магазинів, «Скоро відкриємось» */
+.lo-hero { position: relative; z-index: 1; } /* світло вивіски заходить на наступний блок і не обрізається */
+.lo-hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 36px; align-items: center; min-height: min(740px, calc(100svh - var(--nav-h))); padding-block: 48px; }
+.lo-hero .display { font-size: clamp(32px, 4.05vw, 60px); }
+.lo-hero .lead { margin-top: 24px; max-width: 26em; }
+
+/* вивіска (src/sign.py): кожен напис — окремий шар, блимає лише його прозорість */
+.nsign { margin-right: -5vw; position: relative; isolation: isolate; aspect-ratio: 1070 / 440; }
+.ns, .nl { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
+.nwall { position: absolute; z-index: -1; inset: -55% -6%; background: repeating-linear-gradient(90deg, #191813 0 88px, #060605 88px 91px, #24221a 91px 93px); -webkit-mask: radial-gradient(closest-side, #000 25%, transparent); mask: radial-gradient(closest-side, #000 25%, transparent); }
+.nl { will-change: opacity; animation: n-on .9s linear both, n-hum 9s linear 2s infinite; }
+.nl::before { content: ""; position: absolute; z-index: -1; pointer-events: none; aspect-ratio: 1; width: 78%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255, 208, 0, .3), rgba(255, 190, 0, .13) 45%, rgba(220, 150, 0, .035) 75%, transparent); }
+.nl--hash::before { left: 17%; top: 50%; }
+.nl--beer::before { left: 73%; top: 32%; }
+.nl--heart::before { left: 41%; top: 52%; width: 50%; background: radial-gradient(closest-side, rgba(255, 50, 20, .24), rgba(255, 50, 20, .07) 55%, transparent); }
+.nl--hop::before { left: 71%; top: 76%; width: 62%; background: radial-gradient(closest-side, rgba(130, 180, 255, .24), rgba(130, 180, 255, .07) 55%, transparent); }
+.nl--hash { animation-delay: .15s, 5s; animation-duration: .9s, 17s; }
+.nl--heart { animation-name: n-on, n-beat; animation-delay: .5s, 2s; animation-duration: .9s, 3.4s; animation-timing-function: linear, ease-in-out; }
+.nl--beer { animation-delay: .8s, 7s; animation-duration: .9s, 23s; }
+.nl--hop { animation-delay: 1.1s, 3.5s; animation-duration: .9s, 8s; }
+@keyframes n-on { 0% { opacity: 0; } 22% { opacity: .75; } 38% { opacity: .1; } 70% { opacity: .35; } 100% { opacity: 1; } }
+@keyframes n-hum { 0%, 90% { opacity: 1; } 91.5% { opacity: .4; } 93% { opacity: .95; } 95.5% { opacity: .6; } 98%, 100% { opacity: 1; } }
+@keyframes n-beat { 0%, 100% { opacity: 1; } 50% { opacity: .74; } }
+@media (max-width: 900px) { .nsign { margin: 64px -8px 56px; } }
+@media (prefers-reduced-motion: reduce) { .nl { animation: none; } }
+@media (min-width: 901px) and (max-width: 1279px) { .nsign { margin-right: -12px; } }
+
+/* кнопка-трубка: контур світиться, як неон на вивісці; натиснута — жовта */
+.tube.btn { position: relative; isolation: isolate; background: none; color: var(--white); }
+.tube.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgba(255, 212, 0, .05); transition: background-color .25s; }
+.tube.btn::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; border: 3px solid #fff8c4; box-shadow: 0 0 3px 1px #ffe100, 0 0 16px 1px rgba(255, 212, 0, .6), 0 0 42px rgba(255, 200, 0, .28), inset 0 0 3px 1px #ffe100, inset 0 0 16px rgba(255, 212, 0, .34); animation: tube 3.8s ease-in-out infinite; }
+.tube.btn--sm::after { border-width: 2px; box-shadow: 0 0 2px 1px #ffe100, 0 0 12px rgba(255, 212, 0, .4), inset 0 0 2px 1px #ffe100; animation: none; }
+@keyframes tube { 50% { opacity: .72; } }
+.tube.btn:active, .tube.btn.hit { color: var(--ink); }
+.tube.btn:active::before, .tube.btn.hit::before { background: var(--y); }
+.tube .ic, .tube:hover .ic { transform: rotate(90deg); transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+@media (hover: hover) { .tube:hover .ic { transform: translateY(4px) rotate(90deg); } }
+.tube.hit .ic { transform: translateY(6px) rotate(90deg); }
+
+/* вітрини */
+.lo-shops { position: relative; isolation: isolate; overflow: hidden; }
+.lo-shops > .wrap { padding-block: clamp(56px, 6vw, 88px) clamp(72px, 8vw, 112px); }
+.lo-shops__bg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 100% 0; }
+.lo-shops h2 { max-width: 13em; margin-bottom: 52px; font: 700 clamp(27px, 3.4vw, 48px)/1.1 var(--f-display); letter-spacing: -.045em; }
+.lo-shops ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 20px; }
+.lo-shops ul + h2 { margin-top: 88px; }
+.lo-shops li { display: flex; flex-direction: column; }
+.lo-shops figure { position: relative; margin: 0; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 22px; background: var(--ink); }
+.lo-shops figure img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease); }
+@media (hover: hover) { .lo-shops li:hover img { transform: scale(1.035); } }
+.lo-shops figure::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(12, 9, 4, .5) 45%, rgba(12, 9, 4, .9)); }
+.lo-shops h3 { position: absolute; z-index: 1; left: 22px; right: 16px; bottom: 20px; font: 700 clamp(21px, 2vw, 28px)/1.15 var(--f-display); letter-spacing: -.035em; }
+.lo-shops li > p { flex: 1; padding: 18px 4px 20px; }
+.lo-shops p b, .lo-shops p span { display: block; }
+.lo-shops p b { font-weight: 600; }
+.lo-shops p span { margin-top: 4px; font-size: 16px; color: #efe6cf; }
+.lo-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.lo-acts .btn { min-height: 44px; }
+.lo-shops .btn--ghost { color: var(--white); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .6); }
+
+/* скоро: вимкнена вивіска */
+.lo-soon { background: var(--paper); color: var(--ink); padding: clamp(64px, 8vw, 116px) 0; }
+.lo-soon .wrap { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: clamp(32px, 5.5vw, 78px); align-items: center; }
+.lo-soon .ladder { font-size: clamp(28px, 3.1vw, 44px); }
+.lo-soon p { font-size: 18px; line-height: 1.5; color: var(--g-700); }
+.lo-sign { position: relative; width: clamp(130px, 15vw, 200px); padding-top: 46px; }
+.lo-sign img { width: 100%; filter: grayscale(1) brightness(.72); border-radius: 50%; box-shadow: 0 18px 30px rgba(60, 40, 0, .25); }
+.lo-sign::before { content: ""; position: absolute; top: 0; left: 32%; width: 36%; height: 56px; border: solid #55524a; border-width: 0 2px; }
+
+@media (max-width: 900px) {
+  .lo-hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; padding-block: 40px; }
+  .lo-shops__bg { height: 760px; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+  .lo-shops ul { grid-template-columns: minmax(0, 1fr); }
+  .lo-shops figure { aspect-ratio: 1; }
+  .lo-soon .wrap { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .tube.btn::after { animation: none; } .lo-shops figure img { transition: none; } }

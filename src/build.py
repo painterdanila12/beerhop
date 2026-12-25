@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from content import T  # noqa: E402
 from phone import phone_section  # noqa: E402
+from sign import sign
 
 SITE = json.loads((ROOT / "src" / "site.json").read_text(encoding="utf-8"))
 DIST = ROOT / "dist"
@@ -27,7 +28,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "42"
+VERSION = "43"
 
 esc = html.escape
 TV_FONTS = "&family=Handjet:wght@500&family=Press+Start+2P"  # шрифти телевізора, лише на головній
@@ -142,7 +143,7 @@ def head(c, title, desc, has_map=False):
 {f'<link rel="stylesheet" href="{c.asset("vendor/leaflet/leaflet.css")}">' if has_map else ''}
 <link rel="stylesheet" href="{c.asset('css/site.css')}">
 {f'<link rel="stylesheet" href="{c.asset("css/phone.css")}">' if c.key == 'delivery' else ''}
-{f'<link rel="stylesheet" href="{c.asset("css/delivery.css")}">' if c.key == 'delivery' else ''}
+{f'<link rel="stylesheet" href="{c.asset(f"css/{c.key}.css")}">' if c.key in ('delivery', 'locations') else ''}
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>"""
 
@@ -176,7 +177,7 @@ def header(c):
     <nav class="nav__links" aria-label="{c.t['menu']}">{links}</nav>
     <div class="nav__right">
       {lang_switch(c)}
-      <button class="btn btn--yellow btn--sm" type="button" data-order>{c.t['order']}</button>
+      <button class="btn btn--sm {'tube' if c.key == 'locations' else 'btn--yellow'}" type="button" data-order>{c.t['order']}</button>
       <button class="nav__burger" type="button" aria-controls="mnav" aria-expanded="false" aria-label="{c.t['menu']}" data-burger>
         <span></span><span></span>
       </button>
@@ -303,6 +304,7 @@ def layout(c, title, desc, main, has_map=False):
 {map_scripts(c) if has_map else ''}
 {f'<script src="{c.asset("js/phone.js")}" defer></script>' if c.key == 'delivery' else ''}
 {f'<script src="{c.asset("js/cat.js")}" defer></script>' if c.key == 'delivery' else ''}
+{f'<script src="{c.asset("js/locations.js")}" defer></script>' if c.key == 'locations' else ''}
 </body>
 </html>
 """
@@ -372,37 +374,18 @@ def cta_band(c, title, lead, over="s-light"):
 
 
 def loc_card(c, loc):
-    lo = c.t["loc"]
-    badge = (f'<span class="badge badge--y">{lo["online"]}</span>' if loc["online"]
-             else f'<span class="badge">{lo["classic"]}</span>')
-    if loc["draft"]:
-        return f"""
-<article class="loc is-draft reveal">
-  {badge}
-  <h3>{esc(loc_name(loc, c.lang))}</h3>
-  <p class="loc__addr">{icon('pin')}<span>{lo['soon']}</span></p>
-  <div class="loc__actions"><span class="btn btn--muted btn--sm">{lo['soon_btn']}</span></div>
-</article>"""
-    rows = f'<p class="loc__addr">{icon("pin")}<span>{esc(loc["address"][c.lang])}</span></p>'
-    meta = ""
-    if loc["hours"][c.lang]:
-        meta += f'<div><dt>{lo["hours"]}</dt><dd>{esc(loc["hours"][c.lang])}</dd></div>'
-    if loc["online"] and loc["zone"][c.lang]:
-        meta += f'<div><dt>{lo["zone"]}</dt><dd>{esc(loc["zone"][c.lang])}</dd></div>'
-    if meta:
-        rows += f'<dl class="loc__meta">{meta}</dl>'
-    actions = ""
+    """Вітрина магазину на «Наших локаціях»; фото — поле photo у site.json (assets/img/<photo>.webp)."""
+    lo, d = c.t["loc"], c.t["locations"]
+    photo = loc.get("photo") or "fr-taps"
+    hours = esc(loc["hours"][c.lang]).replace("–", "\u2060–\u2060") or d["no_hours"]
+    acts = ""
     if loc["online"] and loc["order_url"]:
-        actions += f'<a class="btn btn--yellow btn--sm" href="{esc(loc["order_url"])}">{lo["order"]} {icon("arrow")}</a>'
+        acts += f'<a class="btn btn--yellow btn--sm" href="{esc(loc["order_url"])}">{lo["order"]} {icon("arrow")}</a>'
     if loc["map_url"]:
-        actions += f'<a class="btn btn--ghost btn--sm" href="{esc(loc["map_url"])}" target="_blank" rel="noopener">{icon("route")} {lo["route"]}</a>'
+        acts += f'<a class="btn btn--ghost btn--sm" href="{esc(loc["map_url"])}" target="_blank" rel="noopener">{icon("route")} {lo["route"]}</a>'
     return f"""
-<article class="loc reveal">
-  {badge}
-  <h3>{esc(loc_name(loc, c.lang))}</h3>
-  {rows}
-  <div class="loc__actions">{actions}</div>
-</article>"""
+<li><figure><img src="{c.asset(f'img/{photo}.webp')}" alt="{esc(d['photo_alt'])}" loading="lazy" decoding="async"><h3>{esc(loc_name(loc, c.lang))}</h3></figure>
+  <p><b>{esc(loc["address"][c.lang])}</b><span>{hours}</span></p><div class="lo-acts">{acts}</div></li>"""
 
 
 # «Асортимент»: мозаика из фото assets/img/range-*.webp (порядок как в content.py): файл, ширина, высота.
@@ -713,28 +696,40 @@ def page_delivery(c):
 
 
 def page_locations(c):
+    """Стилі — assets/css/locations.css, вивіска — src/sign.py. Точки з draft не показуємо, замість них блок «Скоро»."""
     d = c.t["locations"]
-    online = "".join(loc_card(c, l) for l in SITE["locations"] if l["online"])
-    classic = "".join(loc_card(c, l) for l in SITE["locations"] if not l["online"])
-    n_on = sum(1 for l in SITE["locations"] if l["online"])
-    n_cl = len(SITE["locations"]) - n_on
-    jump = (f'<div class="btns reveal"><a class="btn btn--yellow" href="#online">{d["online_title"]} <span class="count">{n_on}</span></a>'
-            f'<a class="btn btn--ghost" href="#classic">{d["classic_title"]} <span class="count">{n_cl}</span></a></div>')
+    ready = [l for l in SITE["locations"] if not l["draft"]]
+    online = "".join(loc_card(c, l) for l in ready if l["online"])
+    classic = "".join(loc_card(c, l) for l in ready if not l["online"])
+    if classic:
+        classic = f'<h2 id="classic">{d["classic_title"]}</h2><ul>{classic}</ul>'
+    soon = f"""
+<section class="lo-soon">
+  <div class="wrap">
+    <div class="lo-sign" aria-hidden="true"><img src="{c.asset('img/logo-round.svg')}" width="200" height="200" alt=""></div>
+    <h2 class="ladder">{ladder(d['soon_title'])}</h2>
+    <p>{d['soon_lead']}</p>
+  </div>
+</section>""" if any(l["draft"] for l in SITE["locations"]) else ""
     main = f"""
-{page_hero(d['eyebrow'], d['title'], d['lead'], jump)}
-<section class="sec s-light" id="online">
+<section class="lo-hero s-dark">
   <div class="wrap">
-    {sec_head('<span class="dot dot--y"></span>' + T[c.lang]['loc']['online'], d['online_title'], d['online_lead'])}
-    <div class="grid grid--3">{online}</div>
+    <div>
+      <h1 class="display">{d['title']}</h1>
+      <p class="lead">{d['lead']}</p>
+      <div class="btns"><a class="btn btn--lg tube" href="#online">{d['pick']} {icon('arrow')}</a></div>
+    </div>
+    {sign(ROOT / "assets/img/logo-text.svg", esc(d['sign_alt']))}
   </div>
 </section>
-<section class="sec s-gray" id="classic">
+<section class="lo-shops s-dark" id="online">
+  <picture><source media="(max-width: 900px)" srcset="{c.asset('img/dl-glow-m.webp')}"><img class="lo-shops__bg" src="{c.asset('img/dl-glow.webp')}" width="1800" height="1060" alt="" decoding="async"></picture>
   <div class="wrap">
-    {sec_head('<span class="dot"></span>' + T[c.lang]['loc']['classic'], d['classic_title'], d['classic_lead'])}
-    <div class="grid grid--3">{classic}</div>
+    <h2>{T[c.lang]['loc']['online']}</h2>
+    <ul>{online}</ul>{classic}
   </div>
-</section>
-{cta_band(c, T[c.lang]['home']['cta_title'], T[c.lang]['home']['cta_lead'], "s-gray")}"""
+</section>{soon}
+{cta_band(c, T[c.lang]['home']['cta_title'], T[c.lang]['home']['cta_lead'], "s-light" if soon else "s-dark")}"""
     return layout(c, d["meta_title"], d["meta_desc"], main)
 
 

@@ -52,7 +52,7 @@
   "phone": "",
   "locations": [
     {
-      "id": "parkove",
+      "id": "parkove", "photo": "fr-facade",
       "online": true,
       "draft": false,
       "name": {
@@ -82,7 +82,7 @@
       "demo": false
     },
     {
-      "id": "obolon",
+      "id": "obolon", "photo": "fr-evening",
       "online": true,
       "draft": false,
       "name": {
@@ -112,7 +112,7 @@
       "demo": false
     },
     {
-      "id": "minska",
+      "id": "minska", "photo": "fr-kiosk",
       "online": true,
       "draft": false,
       "name": {
