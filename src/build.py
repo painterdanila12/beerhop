@@ -28,7 +28,7 @@ LANGS = ["uk", "ru", "en"]
 PAGES = ["home", "delivery", "locations", "partners", "franchise", "careers", "faq"]
 SLUG = {"home": "", "delivery": "delivery", "locations": "locations",
         "partners": "partners", "franchise": "franchise", "careers": "careers", "faq": "faq"}
-VERSION = "43"
+VERSION = "44"
 
 esc = html.escape
 TV_FONTS = "&family=Handjet:wght@500&family=Press+Start+2P"  # шрифти телевізора, лише на головній
